@@ -13,6 +13,7 @@ export type AdminTab =
   | "services"
   | "sources"
   | "pricing"
+  | "submissions"
   | "audit";
 
 export function Pagination({

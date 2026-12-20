@@ -7,6 +7,7 @@ import {
   IndianRupee,
   LayoutDashboard,
   ListChecks,
+  Scale,
   type LucideIcon,
 } from "lucide-react";
 import { useState, type KeyboardEvent } from "react";
@@ -23,6 +24,7 @@ import { PricingPanel } from "./pricing-panel";
 import { ProvidersPanel } from "./providers-panel";
 import { ServicesPanel } from "./services-panel";
 import { SourcesPanel } from "./sources-panel";
+import { SubmissionsPanel } from "./submissions-panel";
 
 const TABS: Array<{ key: AdminTab; label: string; icon: LucideIcon }> = [
   { key: "overview", label: "Overview", icon: LayoutDashboard },
@@ -30,6 +32,7 @@ const TABS: Array<{ key: AdminTab; label: string; icon: LucideIcon }> = [
   { key: "services", label: "Services", icon: ListChecks },
   { key: "sources", label: "Data sources", icon: Database },
   { key: "pricing", label: "Pricing", icon: IndianRupee },
+  { key: "submissions", label: "Price trust queue", icon: Scale },
   { key: "audit", label: "Audit trail", icon: History },
 ];
 
@@ -125,6 +128,7 @@ function AdminWorkspace() {
         {tab === "services" ? <ServicesPanel /> : null}
         {tab === "sources" ? <SourcesPanel /> : null}
         {tab === "pricing" ? <PricingPanel /> : null}
+        {tab === "submissions" ? <SubmissionsPanel /> : null}
         {tab === "audit" ? <AuditPanel /> : null}
       </div>
     </div>

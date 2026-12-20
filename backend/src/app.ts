@@ -21,6 +21,7 @@ import { registerEstimateRoutes } from "./routes/estimates";
 import { registerProfileRoutes } from "./routes/profiles";
 import { registerProviderRoutes } from "./routes/providers";
 import { registerSchemeRoutes } from "./routes/schemes";
+import { registerSubmissionRoutes } from "./routes/submissions";
 import { createAssistantService, type AssistantService } from "./services/assistantService";
 import {
   createOpenStreetMapProviderSearch,
@@ -221,6 +222,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   registerEmergencyRoutes(app, deps);
   registerSchemeRoutes(app, deps);
   registerDocumentRoutes(app, deps);
+  registerSubmissionRoutes(app, deps);
   registerAdminRoutes(app, deps);
 
   return app;

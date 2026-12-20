@@ -4,14 +4,17 @@ import {
   Bookmark,
   Calculator,
   ClipboardList,
+  FileSpreadsheet,
   HeartPulse,
   Languages,
   LayoutDashboard,
   LogOut,
   Menu,
   MessageCircleHeart,
+  PhoneCall,
   Search,
   ShieldCheck,
+  UserRound,
   X,
 } from "lucide-react";
 import Link from "next/link";
@@ -38,8 +41,12 @@ export function SiteHeader() {
   const navItems = [
     { href: "/providers", label: t("nav.findCare"), icon: Search },
     { href: "/estimator", label: t("nav.estimator"), icon: Calculator },
+    { href: "/schemes", label: lang === "hi" ? "योजनाएं" : "Schemes", icon: ShieldCheck },
+    { href: "/bill-review", label: lang === "hi" ? "बिल जांच" : "Bill Audit", icon: FileSpreadsheet },
+    { href: "/emergency", label: lang === "hi" ? "आपातकाल" : "SOS", icon: PhoneCall },
     { href: "/assistant", label: t("nav.assistant"), icon: MessageCircleHeart },
     { href: "/care-plan", label: t("nav.carePlan"), icon: ClipboardList },
+    { href: "/profile", label: lang === "hi" ? "प्रोफ़ाइल" : "Profiles", icon: UserRound },
     { href: "/saved-providers", label: t("nav.saved"), icon: Bookmark },
   ] as const;
 

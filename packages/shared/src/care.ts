@@ -32,6 +32,8 @@ const dateTimeSchema = z
 export const carePlanCreateSchema = z.object({
   title: z.string().trim().min(3, "Give your care plan a title").max(100),
   notes: optionalNotes,
+  profileId: optionalNullableId.optional().default(null),
+  outOfPocketAssumptions: z.record(z.string(), z.unknown()).nullable().optional(),
 });
 
 export const carePlanUpdateSchema = z
@@ -39,6 +41,8 @@ export const carePlanUpdateSchema = z
     title: z.string().trim().min(3).max(100).optional(),
     notes: z.string().trim().max(1000).nullable().optional(),
     status: z.enum(CARE_PLAN_STATUSES).optional(),
+    profileId: optionalNullableId.optional(),
+    outOfPocketAssumptions: z.record(z.string(), z.unknown()).nullable().optional(),
   })
   .refine((value) => Object.keys(value).length > 0, "Provide at least one field to update");
 
@@ -86,6 +90,9 @@ export const expenseUpdateSchema = z
 export const reminderCreateSchema = z.object({
   title: z.string().trim().min(2, "Enter a reminder").max(140),
   dueAt: dateTimeSchema,
+  notifyEnabled: z.boolean().default(false),
+  notifyOffsetMinutes: z.coerce.number().int().min(0).max(10_080).default(60),
+  channel: z.enum(["in_app", "push", "local_alarm"]).default("in_app"),
 });
 
 export const reminderUpdateSchema = z
@@ -93,6 +100,9 @@ export const reminderUpdateSchema = z
     title: z.string().trim().min(2).max(140).optional(),
     dueAt: dateTimeSchema.optional(),
     completed: z.boolean().optional(),
+    notifyEnabled: z.boolean().optional(),
+    notifyOffsetMinutes: z.coerce.number().int().min(0).max(10_080).optional(),
+    channel: z.enum(["in_app", "push", "local_alarm"]).optional(),
   })
   .refine((value) => Object.keys(value).length > 0, "Provide at least one field to update");
 
@@ -139,13 +149,19 @@ export interface ReminderDto {
   dueAt: string;
   completed: boolean;
   completedAt: string | null;
+  notifyEnabled: boolean;
+  notifyOffsetMinutes: number;
+  lastNotifiedAt: string | null;
+  channel: string;
 }
 
 export interface CarePlanDto {
   id: string;
   userId: string;
+  profileId: string | null;
   title: string;
   notes: string | null;
+  outOfPocketAssumptions: Record<string, unknown> | null;
   status: CarePlanStatus;
   createdAt: string;
   updatedAt: string;

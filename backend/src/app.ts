@@ -16,6 +16,7 @@ import { registerAuthRoutes } from "./routes/auth";
 import { registerCareRoutes } from "./routes/care";
 import type { RouteDeps } from "./routes/deps";
 import { registerEstimateRoutes } from "./routes/estimates";
+import { registerProfileRoutes } from "./routes/profiles";
 import { registerProviderRoutes } from "./routes/providers";
 import { createAssistantService, type AssistantService } from "./services/assistantService";
 import {
@@ -213,6 +214,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
   registerEstimateRoutes(app, deps);
   registerAssistantRoutes(app, deps);
   registerCareRoutes(app, deps);
+  registerProfileRoutes(app, deps);
   registerAdminRoutes(app, deps);
 
   return app;

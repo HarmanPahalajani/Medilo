@@ -296,6 +296,30 @@ export const savedProviders = pgTable(
   ],
 );
 
+export const familyProfiles = pgTable(
+  "family_profiles",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    ownerUserId: uuid("owner_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    displayName: text("display_name").notNull(),
+    relationship: text("relationship").notNull().default("self"),
+    ageYears: integer("age_years"),
+    sex: text("sex").notNull().default("prefer_not_to_say"),
+    city: text("city"),
+    state: text("state"),
+    bloodGroup: text("blood_group"),
+    allergies: jsonb("allergies").$type<string[]>().notNull().default([]),
+    chronicConditions: jsonb("chronic_conditions").$type<string[]>().notNull().default([]),
+    emergencyContactName: text("emergency_contact_name"),
+    emergencyContactPhone: text("emergency_contact_phone"),
+    isPrimary: boolean("is_primary").notNull().default(false),
+    ...timestamps,
+  },
+  (table) => [index("family_profiles_owner_idx").on(table.ownerUserId)],
+);
+
 export const carePlans = pgTable(
   "care_plans",
   {
@@ -303,12 +327,17 @@ export const carePlans = pgTable(
     userId: uuid("user_id")
       .notNull()
       .references(() => users.id, { onDelete: "cascade" }),
+    profileId: uuid("profile_id").references(() => familyProfiles.id, { onDelete: "set null" }),
     title: text("title").notNull(),
     notes: text("notes"),
+    outOfPocketAssumptions: jsonb("out_of_pocket_assumptions").$type<Record<string, unknown>>(),
     status: carePlanStatusEnum("status").notNull().default("active"),
     ...timestamps,
   },
-  (table) => [index("care_plans_user_idx").on(table.userId)],
+  (table) => [
+    index("care_plans_user_idx").on(table.userId),
+    index("care_plans_profile_idx").on(table.profileId),
+  ],
 );
 
 export const appointments = pgTable(
@@ -365,11 +394,110 @@ export const reminders = pgTable(
     dueAt: timestamp("due_at", { withTimezone: true }).notNull(),
     completed: boolean("completed").notNull().default(false),
     completedAt: timestamp("completed_at", { withTimezone: true }),
+    notifyEnabled: boolean("notify_enabled").notNull().default(false),
+    notifyOffsetMinutes: integer("notify_offset_minutes").notNull().default(60),
+    lastNotifiedAt: timestamp("last_notified_at", { withTimezone: true }),
+    channel: text("channel").notNull().default("in_app"),
     ...timestamps,
   },
   (table) => [
     index("reminders_plan_due_idx").on(table.carePlanId, table.dueAt),
     index("reminders_completed_idx").on(table.completed),
+  ],
+);
+
+/* ------------------------------------------------------------------ */
+/* Schemes, Documents & Crowdsourced Submissions (Phases 3-5)          */
+/* ------------------------------------------------------------------ */
+
+export const schemeCatalog = pgTable(
+  "scheme_catalog",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    code: text("code").notNull().unique(),
+    name: text("name").notNull(),
+    nameHi: text("name_hi").notNull(),
+    authority: text("authority").notNull(),
+    officialUrl: text("official_url").notNull(),
+    maxAnnualCoverInr: integer("max_annual_cover_inr"),
+    rulesJson: jsonb("rules_json").$type<Record<string, unknown>>().notNull().default({}),
+    verificationStatus: text("verification_status").notNull().default("verified"),
+    lastVerifiedAt: timestamp("last_verified_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("scheme_catalog_code_idx").on(table.code)],
+);
+
+export const billAudits = pgTable(
+  "bill_audits",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    serviceId: uuid("service_id").references(() => services.id, { onDelete: "set null" }),
+    providerNameRaw: text("provider_name_raw"),
+    city: text("city"),
+    totalBilledInr: integer("total_billed_inr").notNull(),
+    estimatedFairMinInr: integer("estimated_fair_min_inr"),
+    estimatedFairMaxInr: integer("estimated_fair_max_inr"),
+    extractedItems: jsonb("extracted_items").$type<Array<Record<string, unknown>>>().notNull().default([]),
+    ocrConfidence: doublePrecision("ocr_confidence").notNull().default(1),
+    extractionMethod: text("extraction_method").notNull().default("manual"),
+    consentToAnonymizedShare: boolean("consent_to_anonymized_share").notNull().default(false),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("bill_audits_user_idx").on(table.userId, table.createdAt)],
+);
+
+export const reportSummaries = pgTable(
+  "report_summaries",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    profileId: uuid("profile_id").references(() => familyProfiles.id, { onDelete: "set null" }),
+    reportType: text("report_type").notNull().default("lab_report"),
+    plainSummaryEn: text("plain_summary_en").notNull(),
+    plainSummaryHi: text("plain_summary_hi").notNull(),
+    keyFindings: jsonb("key_findings").$type<string[]>().notNull().default([]),
+    questionsForDoctor: jsonb("questions_for_doctor").$type<string[]>().notNull().default([]),
+    redFlagsDetected: boolean("red_flags_detected").notNull().default(false),
+    generationMode: text("generation_method").notNull().default("deterministic"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index("report_summaries_user_idx").on(table.userId, table.createdAt)],
+);
+
+export const communityPriceSubmissions = pgTable(
+  "community_price_submissions",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    submittedByUserId: uuid("submitted_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    billAuditId: uuid("bill_audit_id").references(() => billAudits.id, { onDelete: "set null" }),
+    providerId: uuid("provider_id")
+      .notNull()
+      .references(() => providers.id, { onDelete: "cascade" }),
+    serviceId: uuid("service_id")
+      .notNull()
+      .references(() => services.id, { onDelete: "cascade" }),
+    city: text("city").notNull(),
+    roomCategory: roomCategoryEnum("room_category"),
+    reportedTotalInr: integer("reported_total_inr").notNull(),
+    outlierScoreMad: doublePrecision("outlier_score_mad"),
+    status: text("status").notNull().default("pending"),
+    moderationNote: text("moderation_note"),
+    reviewedByUserId: uuid("reviewed_by_user_id").references(() => users.id, {
+      onDelete: "set null",
+    }),
+    reviewedAt: timestamp("reviewed_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("community_submissions_status_idx").on(table.status, table.createdAt),
+    index("community_submissions_provider_service_idx").on(table.providerId, table.serviceId),
   ],
 );
 
@@ -406,9 +534,14 @@ export const schema = {
   dataSources,
   pricingRecords,
   savedProviders,
+  familyProfiles,
   carePlans,
   appointments,
   plannedExpenses,
   reminders,
+  schemeCatalog,
+  billAudits,
+  reportSummaries,
+  communityPriceSubmissions,
   auditEvents,
 };

@@ -1,9 +1,19 @@
 import type { FastifyInstance } from "fastify";
-import { estimateQuerySchema } from "@medilo/shared";
+import { z } from "zod";
+import { estimateQuerySchema, rankingPreferencesSchema } from "@medilo/shared";
+import { inArray } from "drizzle-orm";
+import { providers } from "../db/schema";
 import { sendData } from "../lib/http";
 import { parseInput } from "../lib/validate";
 import { estimateCare } from "../services/estimateService";
+import { rankProviderOptions } from "../services/providerRanker";
 import type { RouteDeps } from "./deps";
+
+const rankBodySchema = estimateQuerySchema.extend({
+  preferences: rankingPreferencesSchema.optional(),
+  lat: z.coerce.number().min(-90).max(90).optional(),
+  lng: z.coerce.number().min(-180).max(180).optional(),
+});
 
 export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): void {
   const { db } = deps;
@@ -12,5 +22,47 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
     const input = parseInput(estimateQuerySchema, request.query);
     const estimate = await estimateCare(db, input);
     return sendData(reply, estimate);
+  });
+
+  app.post("/api/v1/estimates/rank", async (request, reply) => {
+    const input = parseInput(rankBodySchema, request.body);
+    const estimate = await estimateCare(db, input);
+    const providerIds = estimate.options.map((o) => o.providerId);
+    const coordsRows =
+      providerIds.length > 0
+        ? await db
+            .select({ id: providers.id, latitude: providers.latitude, longitude: providers.longitude })
+            .from(providers)
+            .where(inArray(providers.id, providerIds))
+        : [];
+    const coordMap = new Map(coordsRows.map((r) => [r.id, r]));
+
+    const userCoords =
+      input.lat !== undefined && input.lng !== undefined
+        ? { lat: input.lat, lng: input.lng }
+        : null;
+
+    const ranked = rankProviderOptions(
+      estimate.options.map((o) => {
+        const c = coordMap.get(o.providerId);
+        return {
+          providerId: o.providerId,
+          providerType: o.providerType,
+          verified: o.verified,
+          confidence: o.confidence,
+          totalMin: o.totalMin,
+          totalMax: o.totalMax,
+          totalMidpoint: o.totalMidpoint,
+          latitude: c?.latitude ?? null,
+          longitude: c?.longitude ?? null,
+          isProcedure: estimate.service.category === "procedure",
+        };
+      }),
+      input.preferences,
+      userCoords,
+      input.roomCategory ?? null,
+    );
+
+    return sendData(reply, { estimate, ranked });
   });
 }

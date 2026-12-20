@@ -31,8 +31,10 @@ function toPlanDto(row: PlanRow): CarePlanDto {
   return {
     id: row.id,
     userId: row.userId,
+    profileId: row.profileId ?? null,
     title: row.title,
     notes: row.notes,
+    outOfPocketAssumptions: row.outOfPocketAssumptions ?? null,
     status: row.status as CarePlanStatus,
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
@@ -78,6 +80,10 @@ function toReminderDto(row: ReminderRow): ReminderDto {
     dueAt: row.dueAt.toISOString(),
     completed: row.completed,
     completedAt: row.completedAt?.toISOString() ?? null,
+    notifyEnabled: row.notifyEnabled,
+    notifyOffsetMinutes: row.notifyOffsetMinutes,
+    lastNotifiedAt: row.lastNotifiedAt?.toISOString() ?? null,
+    channel: row.channel,
   };
 }
 
@@ -179,11 +185,22 @@ export async function carePlanExists(
 export async function insertCarePlan(
   db: Database,
   userId: string,
-  values: { title: string; notes?: string },
+  values: {
+    title: string;
+    notes?: string;
+    profileId?: string | null;
+    outOfPocketAssumptions?: Record<string, unknown> | null;
+  },
 ): Promise<CarePlanDetail> {
   const [plan] = await db
     .insert(carePlans)
-    .values({ userId, title: values.title, notes: values.notes ?? null })
+    .values({
+      userId,
+      title: values.title,
+      notes: values.notes ?? null,
+      profileId: values.profileId ?? null,
+      outOfPocketAssumptions: values.outOfPocketAssumptions ?? null,
+    })
     .returning();
   const [detail] = await hydratePlans(db, [plan!]);
   return detail!;
@@ -193,7 +210,13 @@ export async function updateCarePlanRecord(
   db: Database,
   userId: string,
   planId: string,
-  values: { title?: string; notes?: string | null; status?: CarePlanStatus },
+  values: {
+    title?: string;
+    notes?: string | null;
+    status?: CarePlanStatus;
+    profileId?: string | null;
+    outOfPocketAssumptions?: Record<string, unknown> | null;
+  },
 ): Promise<CarePlanDetail | null> {
   const [plan] = await db
     .update(carePlans)
@@ -391,11 +414,24 @@ export async function findReminderWithOwner(
 export async function insertReminder(
   db: Database,
   planId: string,
-  values: { title: string; dueAt: Date },
+  values: {
+    title: string;
+    dueAt: Date;
+    notifyEnabled?: boolean;
+    notifyOffsetMinutes?: number;
+    channel?: string;
+  },
 ): Promise<ReminderDto> {
   const [row] = await db
     .insert(reminders)
-    .values({ carePlanId: planId, title: values.title, dueAt: values.dueAt })
+    .values({
+      carePlanId: planId,
+      title: values.title,
+      dueAt: values.dueAt,
+      notifyEnabled: values.notifyEnabled ?? false,
+      notifyOffsetMinutes: values.notifyOffsetMinutes ?? 60,
+      channel: values.channel ?? "in_app",
+    })
     .returning();
   return toReminderDto(row!);
 }
@@ -403,7 +439,14 @@ export async function insertReminder(
 export async function updateReminderRecord(
   db: Database,
   reminderId: string,
-  values: { title?: string; dueAt?: Date; completed?: boolean },
+  values: {
+    title?: string;
+    dueAt?: Date;
+    completed?: boolean;
+    notifyEnabled?: boolean;
+    notifyOffsetMinutes?: number;
+    channel?: string;
+  },
 ): Promise<ReminderDto | null> {
   const completedAt =
     values.completed === undefined ? undefined : values.completed ? new Date() : null;

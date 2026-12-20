@@ -29,6 +29,13 @@
       "when": 1797792954689,
       "tag": "0003_opposite_zombie",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797802452766,
+      "tag": "0004_exotic_magneto",
+      "breakpoints": true
     }
   ]
 }

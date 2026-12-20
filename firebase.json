@@ -1,0 +1,8 @@
+{
+  "firestore": {
+    "databaseId": "ai-studio-medilo-6f1fc090-90d9-4915-b5b0-3b487e36f4bf",
+    "rules": "firestore.rules",
+    "edition": "ENTERPRISE",
+    "dataAccessMode": "FIRESTORE_NATIVE"
+  }
+}

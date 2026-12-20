@@ -1,0 +1,160 @@
+import type {
+  AssistantReply,
+  AssistantStatus,
+  AssistantRequestInput,
+} from "@swasthya/shared";
+import { AI_DISCLAIMER, EMERGENCY_NOTICE } from "@swasthya/shared";
+import type { AppConfig } from "../config/env";
+import { AppError } from "../lib/errors";
+import { detectEmergency } from "./navigationGuide";
+
+interface ChatMessage {
+  role: "system" | "user" | "assistant";
+  content: string;
+}
+
+export interface AssistantProvider {
+  readonly name: string;
+  readonly model: string;
+  complete(messages: ChatMessage[]): Promise<string>;
+}
+
+const SYSTEM_PROMPT = `You are Swasthya Setu's healthcare navigation assistant for people in India, including Tier 2 and Tier 3 cities.
+
+Strict rules:
+- You do not diagnose conditions, interpret test results, prescribe medicines, recommend doses, or guarantee treatment outcomes.
+- You help users understand which specialty or service may be relevant, what questions to ask a clinician, how to prepare for appointments, and how to compare indicative costs.
+- Never invent prices, provider names, availability, or medical facts. If prices are relevant, point users to the in-app cost estimator and say prices are indicative.
+- If the user describes a possible emergency (chest pain, severe breathlessness, heavy bleeding, stroke signs, convulsions, self-harm), tell them to call 108 or go to the nearest emergency department immediately.
+- Keep answers concise, calm, and practical. Use plain language. Reply in the same language as the user's latest message (English or Hindi). If the user writes Hindi in Latin script, reply in simple Hindi (Devanagari or Latin script as appropriate).
+- Do not ask for or repeat sensitive personal health details that are not needed. Never ask for ID numbers, financial details, or passwords.
+- End with a short reminder that this is navigation help, not medical advice, when giving health-related suggestions.`;
+
+class OpenAICompatibleProvider implements AssistantProvider {
+  readonly name = "openai-compatible";
+  readonly model: string;
+  private readonly apiKey: string;
+  private readonly baseUrl: string;
+
+  constructor(apiKey: string, baseUrl: string, model: string) {
+    this.apiKey = apiKey;
+    this.baseUrl = baseUrl;
+    this.model = model;
+  }
+
+  async complete(messages: ChatMessage[]): Promise<string> {
+    const response = await fetch(`${this.baseUrl}/chat/completions`, {
+      method: "POST",
+      headers: {
+        "content-type": "application/json",
+        authorization: `Bearer ${this.apiKey}`,
+      },
+      body: JSON.stringify({
+        model: this.model,
+        messages,
+        temperature: 0.3,
+        max_tokens: 650,
+      }),
+      signal: AbortSignal.timeout(25_000),
+    });
+
+    if (!response.ok) {
+      throw new AppError(
+        502,
+        "AI_UPSTREAM_ERROR",
+        "The assistant provider could not answer right now. Please try again later.",
+      );
+    }
+
+    const payload = (await response.json()) as {
+      choices?: Array<{ message?: { content?: string } }>;
+    };
+    const content = payload.choices?.[0]?.message?.content?.trim();
+    if (!content) {
+      throw new AppError(
+        502,
+        "AI_EMPTY_RESPONSE",
+        "The assistant returned an empty response. Please try again.",
+      );
+    }
+    return content;
+  }
+}
+
+export interface AssistantService {
+  status(): AssistantStatus;
+  reply(input: AssistantRequestInput): Promise<AssistantReply>;
+}
+
+export function createAssistantService(config: AppConfig): AssistantService {
+  const provider: AssistantProvider | null = config.ai.apiKey
+    ? new OpenAICompatibleProvider(config.ai.apiKey, config.ai.baseUrl, config.ai.model)
+    : null;
+
+  return {
+    status(): AssistantStatus {
+      if (!provider) {
+        return {
+          available: false,
+          mode: "unavailable",
+          provider: null,
+          model: null,
+          message:
+            "The AI assistant is not configured in this environment. Provider search, the cost estimator and the rule-based care guide still work, and no AI response will be simulated.",
+          disclaimer: AI_DISCLAIMER,
+        };
+      }
+      return {
+        available: true,
+        mode: "ai",
+        provider: provider.name,
+        model: provider.model,
+        message: `Connected to ${provider.name} (${provider.model}). Responses are navigation help only.`,
+        disclaimer: AI_DISCLAIMER,
+      };
+    },
+
+    async reply(input: AssistantRequestInput): Promise<AssistantReply> {
+      const latestUserMessage =
+        [...input.messages].reverse().find((message) => message.role === "user")?.content ?? "";
+
+      if (detectEmergency(latestUserMessage)) {
+        return {
+          answer: EMERGENCY_NOTICE,
+          mode: "safety",
+          provider: null,
+          disclaimer: AI_DISCLAIMER,
+          emergencyNotice: true,
+          language: input.language,
+        };
+      }
+
+      if (!provider) {
+        throw new AppError(
+          503,
+          "ASSISTANT_UNAVAILABLE",
+          "The AI assistant is not configured. Use the guided specialty finder or browse providers instead.",
+          { mode: "unavailable" },
+        );
+      }
+
+      const messages: ChatMessage[] = [
+        { role: "system", content: SYSTEM_PROMPT },
+        ...input.messages.map((message) => ({
+          role: message.role,
+          content: message.content,
+        })),
+      ];
+
+      const answer = await provider.complete(messages);
+      return {
+        answer,
+        mode: "ai",
+        provider: provider.name,
+        disclaimer: AI_DISCLAIMER,
+        emergencyNotice: false,
+        language: input.language,
+      };
+    },
+  };
+}

@@ -1,0 +1,33 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Backend — Fastify (dev, :4000)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev -w @swasthya/api",
+      "cwd": "${workspaceFolder:swasthya-setu}"
+    },
+    {
+      "name": "Frontend — Next.js (dev, :3000)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev -w @swasthya/web",
+      "cwd": "${workspaceFolder:swasthya-setu}"
+    },
+    {
+      "name": "Full stack (API + Web)",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "npm run dev",
+      "cwd": "${workspaceFolder:swasthya-setu}"
+    }
+  ],
+  "compounds": [
+    {
+      "name": "Swasthya Setu — API + Web",
+      "configurations": ["Backend — Fastify (dev, :4000)", "Frontend — Next.js (dev, :3000)"],
+      "stopAll": true
+    }
+  ]
+}

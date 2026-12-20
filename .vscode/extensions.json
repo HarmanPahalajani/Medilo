@@ -1,0 +1,8 @@
+{
+  "recommendations": [
+    "bradlc.vscode-tailwindcss",
+    "usernamehw.errorlens",
+    "vitest.explorer",
+    "mikestead.dotenv"
+  ]
+}

@@ -1,5 +1,5 @@
-import type { GuideResponse } from "@swasthya/shared";
-import { AI_DISCLAIMER } from "@swasthya/shared";
+import type { GuideResponse } from "@medilo/shared";
+import { AI_DISCLAIMER } from "@medilo/shared";
 
 interface Topic {
   slug: string;

@@ -1,0 +1,18 @@
+{
+  "country": "India",
+  "helplines": [
+    { "name": "Ambulance / Medical Emergency", "number": "108", "note": "Free 24/7 emergency ambulance" },
+    { "name": "National Emergency Helpline", "number": "112", "note": "Police, fire, and ambulance" },
+    { "name": "Tele-MANAS Mental Health", "number": "14416", "note": "24/7 toll-free mental health support" },
+    { "name": "Women Helpline", "number": "1091", "note": "24/7 emergency assistance" },
+    { "name": "Childline India", "number": "1098", "note": "Child emergency helpline" }
+  ],
+  "redFlags": [
+    "Chest pain, pressure, or pain spreading to arm/jaw",
+    "Severe breathlessness or bluish lips",
+    "Sudden face drooping, arm weakness, or slurred speech",
+    "Heavy bleeding, severe trauma, or loss of consciousness",
+    "Seizures / convulsions or high fever with confusion"
+  ],
+  "disclaimer": "Medilo does not provide clinical triage. Always call 108 or 112 in emergencies."
+}

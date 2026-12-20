@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
 import { z } from "zod";
-import type { PaginationMeta, ProviderSummary, ProviderSearchInput, ProviderType } from "@swasthya/shared";
+import type { PaginationMeta, ProviderSummary, ProviderSearchInput, ProviderType } from "@medilo/shared";
 import type { AppConfig } from "../config/env";
 import type { Database } from "../db/client";
 import { AppError } from "../lib/errors";
@@ -196,7 +196,7 @@ export function createOpenStreetMapProviderSearch(
 ): ProviderSearchService {
   const fetcher = options.fetcher ?? fetch;
   const now = options.now ?? (() => new Date());
-  const userAgent = `SwasthyaSetu/1.0${config.openStreetMap.contactEmail ? ` (contact: ${config.openStreetMap.contactEmail})` : ""}`;
+  const userAgent = `Medilo/1.0${config.openStreetMap.contactEmail ? ` (contact: ${config.openStreetMap.contactEmail})` : ""}`;
   const geocodeCache = new Map<string, { area: SearchArea; expiresAt: number }>();
   const searchCache = new Map<string, CacheEntry>();
 

@@ -10,7 +10,7 @@ import type {
   ExpenseStatus,
   ReminderDto,
   SavedProviderDto,
-} from "@swasthya/shared";
+} from "@medilo/shared";
 import type { Database } from "../db/client";
 import {
   appointments,

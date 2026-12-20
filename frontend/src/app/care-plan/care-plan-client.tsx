@@ -14,8 +14,8 @@ import type {
   CarePlanDetail,
   CarePlanStatus,
   ProviderSummary,
-} from "@swasthya/shared";
-import { CARE_PLAN_STATUSES } from "@swasthya/shared";
+} from "@medilo/shared";
+import { CARE_PLAN_STATUSES } from "@medilo/shared";
 import { AuthGate } from "@/components/require-auth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";

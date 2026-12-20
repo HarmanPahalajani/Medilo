@@ -5,7 +5,7 @@ import type {
   RoomCategory,
   ServiceCategory,
   SourceDto,
-} from "@swasthya/shared";
+} from "@medilo/shared";
 import type { Database } from "../db/client";
 import {
   dataSources,

@@ -16,13 +16,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import type { EstimateOption, EstimateResponse, PriceConfidence } from "@swasthya/shared";
+import type { EstimateOption, EstimateResponse, PriceConfidence } from "@medilo/shared";
 import {
   PRICE_CONFIDENCE_LABELS,
   ROOM_CATEGORY_LABELS,
   SERVICE_CATEGORY_LABELS,
   SOURCE_TYPE_LABELS,
-} from "@swasthya/shared";
+} from "@medilo/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Callout, MedicalDisclaimer } from "@/components/ui/callout";

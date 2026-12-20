@@ -2,7 +2,7 @@
 
 import { ChevronLeft, ChevronRight, X, type LucideIcon } from "lucide-react";
 import type { ReactNode } from "react";
-import type { PaginationMeta } from "@swasthya/shared";
+import type { PaginationMeta } from "@medilo/shared";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";

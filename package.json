@@ -1,28 +1,33 @@
 {
-  "name": "swasthya-setu",
+  "name": "medilo",
   "version": "1.0.0",
   "private": true,
-  "description": "AI-powered healthcare navigator for Tier 2 and Tier 3 India",
+  "description": "Medilo — Know the real cost of care. Healthcare navigation, indicative cost estimation, and private care planning for Tier 2 and Tier 3 India.",
   "workspaces": [
     "frontend",
     "backend",
     "packages/*"
   ],
   "scripts": {
-    "dev": "npm run db:setup && concurrently -n api,web -c cyan,magenta \"npm run dev -w @swasthya/api\" \"npm run dev -w @swasthya/web\"",
-    "dev:api": "npm run dev -w @swasthya/api",
-    "dev:web": "npm run dev -w @swasthya/web",
-    "db:setup": "npm run db:migrate -w @swasthya/api",
-    "db:migrate": "npm run db:migrate -w @swasthya/api",
-    "db:seed": "npm run db:seed -w @swasthya/api",
-    "db:generate": "npm run db:generate -w @swasthya/api",
-    "build": "npm run build -w @swasthya/api && npm run build -w @swasthya/web",
-    "test": "npm run test -w @swasthya/api",
-    "typecheck": "npm run typecheck -w @swasthya/api && npm run typecheck -w @swasthya/web",
-    "lint": "npm run typecheck"
+    "dev": "npm run db:setup && concurrently -n api,web -c cyan,magenta \"npm run dev -w @medilo/api\" \"npm run dev -w @medilo/web\"",
+    "dev:api": "npm run dev -w @medilo/api",
+    "dev:web": "npm run dev -w @medilo/web",
+    "db:setup": "npm run db:migrate -w @medilo/api && npm run db:seed -w @medilo/api",
+    "db:migrate": "npm run db:migrate -w @medilo/api",
+    "db:seed": "npm run db:seed -w @medilo/api",
+    "db:generate": "npm run db:generate -w @medilo/api",
+    "build": "cross-env NODE_ENV=production npm run build -w @medilo/api && cross-env NODE_ENV=production npm run build -w @medilo/web && node scripts/clean-next-build.mjs",
+    "start": "cross-env NODE_ENV=production node server.mjs",
+    "test": "npm run test -w @medilo/api",
+    "typecheck": "npm run typecheck -w @medilo/api && npm run typecheck -w @medilo/web",
+    "lint": "npm run typecheck",
+    "check": "npm run typecheck && npm run test && npm run build",
+    "smoke": "npx --no-install tsx scripts/smoke.ts"
   },
   "devDependencies": {
     "concurrently": "^10.1.0",
+    "cross-env": "^10.1.0",
+    "tsx": "^4.23.16",
     "typescript": "^5.9.3"
   },
   "engines": {

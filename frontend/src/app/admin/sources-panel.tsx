@@ -2,8 +2,8 @@
 
 import { ExternalLink, Pencil, Plus } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import type { AdminSource, SourceType } from "@swasthya/shared";
-import { SOURCE_TYPES, SOURCE_TYPE_LABELS } from "@swasthya/shared";
+import type { AdminSource, SourceType } from "@medilo/shared";
+import { SOURCE_TYPES, SOURCE_TYPE_LABELS } from "@medilo/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
@@ -261,7 +261,7 @@ function SourceForm({
           </Field>
           <Field label="Publisher" required error={errors.publisher?.[0]}>
             {(control) => (
-              <Input {...control} value={publisher} onChange={(event) => setPublisher(event.target.value)} maxLength={120} placeholder="e.g. Swasthya Setu demo team" />
+              <Input {...control} value={publisher} onChange={(event) => setPublisher(event.target.value)} maxLength={120} placeholder="e.g. Medilo demo team" />
             )}
           </Field>
           <Field label="URL" optionalLabel error={errors.url?.[0]}>

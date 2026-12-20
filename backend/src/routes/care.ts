@@ -9,7 +9,7 @@ import {
   reminderCreateSchema,
   reminderUpdateSchema,
   savedProviderCreateSchema,
-} from "@swasthya/shared";
+} from "@medilo/shared";
 import { requireAuthUser, sendData } from "../lib/http";
 import { parseId, parseInput } from "../lib/validate";
 import {

@@ -1,5 +1,5 @@
 import { and, eq, gte, lte, sql } from "drizzle-orm";
-import type { ProviderSummary } from "@swasthya/shared";
+import type { ProviderSummary } from "@medilo/shared";
 import type { Database } from "../db/client";
 import { providers } from "../db/schema";
 
@@ -45,7 +45,7 @@ function toSummary(
     isDemo: row.isDemo,
     active: row.active,
     dataSource: {
-      name: row.externalSource === "openstreetmap" ? "OpenStreetMap" : "Swasthya Setu directory",
+      name: row.externalSource === "openstreetmap" ? "OpenStreetMap" : "Medilo directory",
       url: row.sourceUrl,
       updatedAt: row.sourceUpdatedAt?.toISOString() ?? null,
       syncedAt: row.lastSyncedAt?.toISOString() ?? null,

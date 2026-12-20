@@ -1,5 +1,5 @@
 import type { FastifyReply, FastifyRequest } from "fastify";
-import type { UserRole } from "@swasthya/shared";
+import type { UserRole } from "@medilo/shared";
 import type { AppConfig } from "../config/env";
 import type { Database } from "../db/client";
 import { eq } from "drizzle-orm";

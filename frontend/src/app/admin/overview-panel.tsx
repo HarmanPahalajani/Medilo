@@ -12,7 +12,7 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { AdminStats } from "@swasthya/shared";
+import type { AdminStats } from "@medilo/shared";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
 import { LoadingState } from "@/components/ui/primitives";

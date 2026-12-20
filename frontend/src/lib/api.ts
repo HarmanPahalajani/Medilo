@@ -1,4 +1,4 @@
-import type { ApiErrorBody, ApiSuccess, PaginationMeta } from "@swasthya/shared";
+import type { ApiErrorBody, ApiSuccess, PaginationMeta } from "@medilo/shared";
 
 /**
  * Browser-side API client. All calls go to the same Next.js origin at
@@ -86,7 +86,7 @@ async function request<T>(path: string, options: RequestOptions = {}): Promise<A
     throw new ApiError({
       status: 0,
       code: "NETWORK_ERROR",
-      message: "Could not reach the Swasthya Setu API. Check that the API server is running and try again.",
+      message: "Could not reach the Medilo API. Check that the API server is running and try again.",
     });
   }
 

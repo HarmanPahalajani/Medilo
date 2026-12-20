@@ -4,7 +4,7 @@ import {
   providerDirectorySearchSchema,
   providerSearchSchema,
   slugSchema,
-} from "@swasthya/shared";
+} from "@medilo/shared";
 import { notFound } from "../lib/errors";
 import { buildPaginationMeta, sendData } from "../lib/http";
 import { parseInput } from "../lib/validate";

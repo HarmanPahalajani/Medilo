@@ -18,11 +18,18 @@ export const registerSchema = z.object({
   email: emailSchema,
   password: passwordSchema,
   consent: z.literal(true, { message: "Consent is required to create an account" }),
+  includeToken: z.boolean().optional(),
 });
 
 export const loginSchema = z.object({
   email: emailSchema,
   password: z.string().min(1, "Enter your password").max(72),
+  includeToken: z.boolean().optional(),
+});
+
+export const firebaseAuthSchema = z.object({
+  idToken: z.string().min(20, "Missing Firebase ID token").max(8192),
+  includeToken: z.boolean().optional(),
 });
 
 export const deleteAccountSchema = z.object({
@@ -32,6 +39,7 @@ export const deleteAccountSchema = z.object({
 
 export type RegisterInput = z.infer<typeof registerSchema>;
 export type LoginInput = z.infer<typeof loginSchema>;
+export type FirebaseAuthInput = z.infer<typeof firebaseAuthSchema>;
 export type DeleteAccountInput = z.infer<typeof deleteAccountSchema>;
 
 export interface PublicUser {

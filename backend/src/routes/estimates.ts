@@ -1,5 +1,5 @@
 import type { FastifyInstance } from "fastify";
-import { estimateQuerySchema } from "@swasthya/shared";
+import { estimateQuerySchema } from "@medilo/shared";
 import { sendData } from "../lib/http";
 import { parseInput } from "../lib/validate";
 import { estimateCare } from "../services/estimateService";

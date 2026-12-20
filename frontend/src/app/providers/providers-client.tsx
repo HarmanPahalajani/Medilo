@@ -12,8 +12,9 @@ import {
   X,
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import type { PaginationMeta, ProviderSummary } from "@swasthya/shared";
-import { PROVIDER_TYPE_LABELS, PROVIDER_TYPES } from "@swasthya/shared";
+import type { PaginationMeta, ProviderSummary } from "@medilo/shared";
+import { PROVIDER_TYPE_LABELS, PROVIDER_TYPES } from "@medilo/shared";
+import { LeafletMap, type MapMarkerItem } from "@/components/leaflet-map";
 import { ProviderCard } from "@/components/provider-card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -224,6 +225,20 @@ export function ProvidersClient({
     activeChips.length > 0 || coords !== null || applied.sort !== "relevance";
   const filterCount = activeChips.length + (coords ? 1 : 0);
 
+  const mapMarkers = useMemo<MapMarkerItem[]>(
+    () =>
+      items.map((provider) => ({
+        id: provider.id,
+        slug: provider.slug,
+        name: provider.name,
+        subtitle: PROVIDER_TYPE_LABELS[provider.type] ?? provider.type,
+        address: [provider.addressLine, provider.city].filter(Boolean).join(", ") || undefined,
+        latitude: provider.latitude,
+        longitude: provider.longitude,
+      })),
+    [items],
+  );
+
   return (
     <div className="grid gap-6 lg:grid-cols-[19rem_minmax(0,1fr)] lg:items-start">
       {/* Filters */}
@@ -431,6 +446,29 @@ export function ProvidersClient({
 
       {/* Results */}
       <div ref={resultsRef} className="scroll-mt-24 space-y-5">
+        <section className="surface-card overflow-hidden p-4" aria-label="Interactive provider map">
+          <LeafletMap
+            markers={mapMarkers}
+            userCoords={coords}
+            heightClassName="h-64 sm:h-72"
+          />
+          <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+            {mapMarkers.length > 0
+              ? `Showing ${mapMarkers.length} mapped facility pin${mapMarkers.length === 1 ? "" : "s"} via OpenStreetMap. `
+              : "Search a city or choose Use my location to plot nearby facilities. "}
+            Tiles &amp; data &copy;{" "}
+            <a
+              href="https://www.openstreetmap.org/copyright"
+              target="_blank"
+              rel="noreferrer"
+              className="underline underline-offset-2"
+            >
+              OpenStreetMap contributors
+            </a>
+            . Pins are illustrative — confirm exact addresses before visiting.
+          </p>
+        </section>
+
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div aria-live="polite" className="text-sm text-ink-soft">
             {loading && !meta ? (

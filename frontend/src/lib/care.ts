@@ -3,7 +3,7 @@ import type {
   CarePlanStatus,
   ExpenseCategory,
   ExpenseStatus,
-} from "@swasthya/shared";
+} from "@medilo/shared";
 
 export const PLAN_STATUS_LABELS: Record<CarePlanStatus, string> = {
   active: "Active",

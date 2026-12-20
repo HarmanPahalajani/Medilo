@@ -6,8 +6,8 @@ import type {
   ProviderType,
   RoomCategory,
   SourceDto,
-} from "@swasthya/shared";
-import { ROOM_CATEGORY_LABELS } from "@swasthya/shared";
+} from "@medilo/shared";
+import { ROOM_CATEGORY_LABELS } from "@medilo/shared";
 import type {
   EstimateComponent,
   EstimatePricingRow,
@@ -323,7 +323,7 @@ export function calculateEstimate(input: EstimateInput): EstimateResponse {
           },
     assumptions,
     disclaimer:
-      "Indicative only. Swasthya Setu does not guarantee prices, availability or clinical outcomes. Confirm all costs with the provider and ask for a written estimate.",
+      "Indicative only. Medilo does not guarantee prices, availability or clinical outcomes. Confirm all costs with the provider and ask for a written estimate.",
     generatedAt: input.asOf.toISOString(),
   };
 }

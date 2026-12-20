@@ -21,7 +21,7 @@ import type {
   ProviderSummary,
   ReminderDto,
   SavedProviderDto,
-} from "@swasthya/shared";
+} from "@medilo/shared";
 import {
   ADMIN_EMAIL,
   ADMIN_PASSWORD,
@@ -317,7 +317,7 @@ describe("authentication and validation", () => {
 
     const logout = await app.inject({ method: "POST", url: "/api/v1/auth/logout" });
     expect(logout.statusCode).toBe(200);
-    expect(String(logout.headers["set-cookie"])).toContain("swasthya_session=;");
+    expect(String(logout.headers["set-cookie"])).toContain("medilo_session=;");
   });
 
   it("never lets patients access admin endpoints", async () => {

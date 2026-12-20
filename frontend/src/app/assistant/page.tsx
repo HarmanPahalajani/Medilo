@@ -5,7 +5,7 @@ import { AssistantClient } from "./assistant-client";
 export const metadata: Metadata = {
   title: "Assistant & care guide",
   description:
-    "Ask the Swasthya Setu assistant in English or Hindi, or use the rule-based guided specialty finder that works without any AI provider. Honest unavailable states, emergency guidance and medical disclaimer included.",
+    "Ask the Medilo assistant in English or Hindi, or use the rule-based guided specialty finder that works without any AI provider. Honest unavailable states, emergency guidance and medical disclaimer included.",
 };
 
 export default async function AssistantPage({

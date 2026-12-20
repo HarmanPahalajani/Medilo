@@ -18,7 +18,7 @@ import { AccountControls } from "./account-controls";
 export const metadata: Metadata = {
   title: "Privacy, consent & your data",
   description:
-    "What Swasthya Setu stores, how consent works, how the AI assistant and maps handle data, and how to clear your care data or delete your account.",
+    "What Medilo stores, how consent works, how the AI assistant and maps handle data, and how to clear your care data or delete your account.",
 };
 
 const SECTIONS = [
@@ -63,12 +63,12 @@ export default function PrivacyPage() {
       <PageHeader
         eyebrow="Privacy & consent"
         title="Your data, your choice"
-        description="Swasthya Setu only asks for what the private features need, keeps care data private to your account, and gives you a way to erase it. Here is exactly what happens to your information in this build."
+        description="Medilo only asks for what the private features need, keeps care data private to your account, and gives you a way to erase it. Here is exactly what happens to your information in this build."
       />
 
       <Callout tone="warning" title="Use only the minimum information you need">
         <p>
-          Swasthya Setu is a navigation and planning tool, not a clinical record system. Do not enter
+          Medilo is a navigation and planning tool, not a clinical record system. Do not enter
           identity numbers, reports, passwords, or another person&apos;s health information.
         </p>
       </Callout>
@@ -91,7 +91,7 @@ export default function PrivacyPage() {
         </nav>
 
         <div className="min-w-0 space-y-5">
-          <Section id="what-we-store" icon={<Database className="size-5" aria-hidden="true" />} title="What Swasthya Setu stores">
+          <Section id="what-we-store" icon={<Database className="size-5" aria-hidden="true" />} title="What Medilo stores">
             <div className="grid gap-3 sm:grid-cols-2">
               <div className="rounded-xl border border-border bg-muted/40 p-4">
                 <h3 className="font-sans text-base font-semibold text-foreground">Account details</h3>
@@ -152,7 +152,7 @@ export default function PrivacyPage() {
             <ul className="list-disc space-y-1.5 pl-5">
               <li>
                 <strong className="font-semibold text-foreground">One sign-in cookie.</strong> When you sign in or
-                register, the API sets a single cookie called <code className="rounded bg-muted px-1.5 py-0.5 text-xs">swasthya_session</code>.
+                register, the API sets a single cookie called <code className="rounded bg-muted px-1.5 py-0.5 text-xs">medilo_session</code>.
                 It is <code className="rounded bg-muted px-1.5 py-0.5 text-xs">HttpOnly</code> (not readable by
                 page scripts), <code className="rounded bg-muted px-1.5 py-0.5 text-xs">SameSite=Lax</code>,
                 marked <code className="rounded bg-muted px-1.5 py-0.5 text-xs">Secure</code> when the site is
@@ -182,7 +182,7 @@ export default function PrivacyPage() {
                 <p className="mt-1.5">
                   When you send a message, it goes to this app&apos;s own API, which adds a short system prompt
                   and can pass the recent conversation (up to 12 messages, the limit in the chat screen) to the
-                  OpenAI-compatible AI provider configured by the site operator. Swasthya Setu does not store
+                  OpenAI-compatible AI provider configured by the site operator. Medilo does not store
                   the conversation, but the configured provider processes it under its own terms and privacy
                   policy. Please do not type names, contact details or real medical history into the chat.
                 </p>
@@ -266,17 +266,17 @@ export default function PrivacyPage() {
                 users can be deleted from this page after password confirmation.
               </li>
               <li>
-                <strong className="font-semibold text-foreground">Database and retention.</strong> This
-                installation stores data in a persistent local PostgreSQL-compatible database. It does not
-                upload care plans to a hosted database; deployments should configure managed PostgreSQL and
-                backups before serving real users.
+                <strong className="font-semibold text-foreground">Database and retention.</strong> Hosted
+                deployments store account and care-plan records in managed Cloud SQL for PostgreSQL; local
+                development uses an embedded PostgreSQL-compatible database. You can clear your care data
+                or delete a self-registered account at any time using the controls above.
               </li>
             </ul>
             <div className="flex items-start gap-2.5 rounded-xl border border-border bg-sage/70 p-4">
               <ShieldCheck className="mt-0.5 size-5 shrink-0 text-primary" aria-hidden="true" />
               <p>
                 <strong className="font-semibold text-foreground">This is not a medical service.</strong>{" "}
-                Swasthya Setu offers navigation help, source-backed prices where available, and planning tools only. For
+                Medilo offers navigation help, source-backed prices where available, and planning tools only. For
                 any medical emergency in India, call 108 or go to the nearest hospital emergency department.
               </p>
             </div>

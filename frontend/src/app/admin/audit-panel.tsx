@@ -2,7 +2,7 @@
 
 import { History } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { AuditEventDto, PaginationMeta } from "@swasthya/shared";
+import type { AuditEventDto, PaginationMeta } from "@medilo/shared";
 import { Badge } from "@/components/ui/badge";
 import { Field, Select } from "@/components/ui/field";
 import { LoadingState } from "@/components/ui/primitives";

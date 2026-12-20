@@ -4,7 +4,7 @@ import { LoginClient } from "./login-client";
 
 export const metadata: Metadata = {
   title: "Sign in",
-  description: "Sign in to your private Swasthya Setu care plan, saved providers and reminders.",
+  description: "Sign in to your private Medilo care plan, saved providers and reminders.",
 };
 
 /** Only allow same-site relative paths to avoid open redirects via ?next=. */

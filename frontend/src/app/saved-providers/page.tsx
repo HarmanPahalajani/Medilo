@@ -3,7 +3,7 @@ import { SavedProvidersClient } from "./saved-providers-client";
 
 export const metadata: Metadata = {
   title: "Saved providers",
-  description: "Providers you have shortlisted in your private Swasthya Setu account.",
+  description: "Providers you have shortlisted in your private Medilo account.",
 };
 
 export default function SavedProvidersPage() {

@@ -13,7 +13,7 @@ import type {
   ReminderDto,
   ReminderUpdateInput,
   SavedProviderDto,
-} from "@swasthya/shared";
+} from "@medilo/shared";
 import type { Database } from "../db/client";
 import { appointments } from "../db/schema";
 import { notFound } from "../lib/errors";

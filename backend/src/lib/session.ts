@@ -1,7 +1,7 @@
 import { SignJWT, jwtVerify } from "jose";
-import type { UserRole } from "@swasthya/shared";
+import type { UserRole } from "@medilo/shared";
 
-export const SESSION_COOKIE = "swasthya_session";
+export const SESSION_COOKIE = "medilo_session";
 export const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7;
 
 export interface SessionPayload {

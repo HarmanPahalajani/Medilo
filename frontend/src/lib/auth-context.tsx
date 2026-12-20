@@ -9,13 +9,14 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import type { LoginInput, PublicUser, RegisterInput } from "@swasthya/shared";
+import type { LoginInput, PublicUser, RegisterInput } from "@medilo/shared";
 import { api } from "./api";
 
 interface AuthContextValue {
   user: PublicUser | null;
   loading: boolean;
   login: (input: LoginInput) => Promise<PublicUser>;
+  loginWithFirebase: (idToken: string) => Promise<PublicUser>;
   register: (input: RegisterInput) => Promise<PublicUser>;
   logout: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -51,6 +52,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return result.data.user;
   }, []);
 
+  const loginWithFirebase = useCallback(async (idToken: string) => {
+    const result = await api.post<{ user: PublicUser }>("/auth/firebase", { idToken });
+    setUser(result.data.user);
+    return result.data.user;
+  }, []);
+
   const register = useCallback(async (input: RegisterInput) => {
     const result = await api.post<{ user: PublicUser }>("/auth/register", input);
     setUser(result.data.user);
@@ -66,8 +73,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, loading, login, register, logout, refresh, setUser }),
-    [user, loading, login, register, logout, refresh],
+    () => ({ user, loading, login, loginWithFirebase, register, logout, refresh, setUser }),
+    [user, loading, login, loginWithFirebase, register, logout, refresh],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

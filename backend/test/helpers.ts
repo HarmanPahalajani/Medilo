@@ -6,9 +6,9 @@ import { runMigrations } from "../src/db/migrate";
 import { seedDatabase } from "../src/db/seed";
 
 export const TEST_PASSWORD = "StrongPass!123";
-export const ADMIN_EMAIL = "admin@swasthyasetu.demo";
+export const ADMIN_EMAIL = "admin@medilo.demo";
 export const ADMIN_PASSWORD = "AdminDemo!2026";
-export const DEMO_PATIENT_EMAIL = "patient@swasthyasetu.demo";
+export const DEMO_PATIENT_EMAIL = "patient@medilo.demo";
 export const DEMO_PATIENT_PASSWORD = "PatientDemo!2026";
 
 export interface TestContext {
@@ -39,8 +39,8 @@ export async function createTestContext(options: { rateLimit?: boolean } = {}): 
 }
 
 export function sessionCookie(response: LightMyRequestResponse): string {
-  const cookie = response.cookies.find((item) => item.name === "swasthya_session");
-  return cookie ? `swasthya_session=${cookie.value}` : "";
+  const cookie = response.cookies.find((item) => item.name === "medilo_session");
+  return cookie ? `medilo_session=${cookie.value}` : "";
 }
 
 export async function registerUser(

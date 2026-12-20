@@ -1,4 +1,4 @@
-import type { EstimateQueryInput, EstimateResponse } from "@swasthya/shared";
+import type { EstimateQueryInput, EstimateResponse } from "@medilo/shared";
 import type { Database } from "../db/client";
 import { notFound } from "../lib/errors";
 import { getEstimateService, listEstimatePricing } from "../repositories/pricingRepository";

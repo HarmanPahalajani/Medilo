@@ -13,7 +13,7 @@ import type {
   ServiceUpdateInput,
   SourceCreateInput,
   SourceUpdateInput,
-} from "@swasthya/shared";
+} from "@medilo/shared";
 import type { Database } from "../db/client";
 import { AppError, notFound } from "../lib/errors";
 import {

@@ -1,9 +1,11 @@
+import { randomBytes } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
-import type { LoginInput, PublicUser, RegisterInput } from "@swasthya/shared";
+import type { LoginInput, PublicUser, RegisterInput } from "@medilo/shared";
 import type { AppConfig } from "../config/env";
 import type { Database } from "../db/client";
 import { users } from "../db/schema";
 import { conflict, forbidden, unauthorized } from "../lib/errors";
+import { verifyFirebaseIdToken } from "../lib/firebase-admin";
 import { hashPassword, verifyPassword } from "../lib/password";
 import { signSession } from "../lib/session";
 import { clearCareData } from "../repositories/carePlanRepository";
@@ -60,10 +62,76 @@ export async function loginUser(
   input: LoginInput,
 ): Promise<{ user: PublicUser; token: string }> {
   const row = await findByEmail(db, input.email);
-  // Always run a hash comparison so timing does not reveal whether the email exists.
   const stored = row?.passwordHash ?? "scrypt$00$00";
   const valid = await verifyPassword(input.password, stored);
   if (!row || !valid) throw unauthorized("Email or password is incorrect.");
+  const user = toPublicUser(row);
+  const token = await signSession({ userId: user.id, role: user.role }, config.jwtSecret);
+  return { user, token };
+}
+
+export async function loginWithFirebase(
+  db: Database,
+  config: AppConfig,
+  idToken: string,
+): Promise<{ user: PublicUser; token: string }> {
+  let decoded;
+  try {
+    decoded = await verifyFirebaseIdToken(idToken);
+  } catch {
+    throw unauthorized("Invalid or expired Google sign-in token. Please try again.");
+  }
+
+  const email = decoded.email?.trim().toLowerCase();
+  if (!email) {
+    throw unauthorized("Your Google account did not provide an email address.");
+  }
+
+  const [byUid] = await db
+    .select()
+    .from(users)
+    .where(eq(users.firebaseUid, decoded.uid))
+    .limit(1);
+
+  let row: UserRow | undefined = byUid;
+
+  if (!row) {
+    const existingByEmail = await findByEmail(db, email);
+    if (existingByEmail) {
+      if (!decoded.email_verified) {
+        throw unauthorized("Please verify your Google email address before linking this account.");
+      }
+      const [updated] = await db
+        .update(users)
+        .set({ firebaseUid: decoded.uid, updatedAt: new Date() })
+        .where(eq(users.id, existingByEmail.id))
+        .returning();
+      row = updated;
+    } else {
+      const displayName =
+        typeof decoded.name === "string" && decoded.name.trim().length >= 2
+          ? decoded.name.trim().slice(0, 80)
+          : email.split("@")[0] || "Medilo User";
+      const [inserted] = await db
+        .insert(users)
+        .values({
+          email,
+          firebaseUid: decoded.uid,
+          passwordHash: `firebase-oauth$${randomBytes(16).toString("hex")}`,
+          fullName: displayName,
+          role: "patient",
+          consentAt: new Date(),
+        })
+        .onConflictDoUpdate({
+          target: users.firebaseUid,
+          set: { email, updatedAt: new Date() },
+        })
+        .returning();
+      row = inserted;
+    }
+  }
+
+  if (!row) throw unauthorized("Could not complete Google sign-in.");
   const user = toPublicUser(row);
   const token = await signSession({ userId: user.id, role: user.role }, config.jwtSecret);
   return { user, token };
@@ -81,8 +149,10 @@ export async function deleteUserAccount(
       "Seeded demo accounts cannot be deleted. Use Clear care data to erase saved items, or create your own account to test full deletion.",
     );
   }
-  const valid = await verifyPassword(password, row.passwordHash);
-  if (!valid) throw unauthorized("Password is incorrect.");
+  if (!row.passwordHash.startsWith("firebase-oauth$")) {
+    const valid = await verifyPassword(password, row.passwordHash);
+    if (!valid) throw unauthorized("Password is incorrect.");
+  }
   await db.delete(users).where(eq(users.id, userId));
 }
 

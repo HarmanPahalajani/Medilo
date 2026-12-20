@@ -17,8 +17,8 @@ import {
   User,
 } from "lucide-react";
 import { useCallback, useEffect, useRef, useState, type FormEvent, type KeyboardEvent } from "react";
-import type { AssistantReply, AssistantStatus, GuideResponse } from "@swasthya/shared";
-import { AI_DISCLAIMER } from "@swasthya/shared";
+import type { AssistantReply, AssistantStatus, GuideResponse } from "@medilo/shared";
+import { AI_DISCLAIMER } from "@medilo/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Callout, EmergencyCallout, MedicalDisclaimer } from "@/components/ui/callout";
@@ -505,7 +505,7 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
           </form>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
             AI replies can be wrong or incomplete and are navigation help only — not medical advice. Chat is
-            not saved by Swasthya Setu.
+            not saved by Medilo.
           </p>
         </div>
       </section>

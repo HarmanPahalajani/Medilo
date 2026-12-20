@@ -3,7 +3,7 @@ import type {
   ServiceDto,
   SourceDto,
   SpecialtyDto,
-} from "@swasthya/shared";
+} from "@medilo/shared";
 import type {
   dataSources,
   pricingRecords,

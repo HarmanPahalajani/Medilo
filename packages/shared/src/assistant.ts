@@ -47,7 +47,7 @@ export interface GuideResponse {
 }
 
 export const AI_DISCLAIMER =
-  "Swasthya Setu does not diagnose conditions, prescribe medicines, or replace a qualified clinician. For emergencies in India, call 108 (ambulance) or go to the nearest emergency department.";
+  "Medilo does not diagnose conditions, prescribe medicines, or replace a qualified clinician. For emergencies in India, call 108 or 112, or go to the nearest emergency department.";
 
 export const EMERGENCY_NOTICE =
-  "Some symptoms can be emergencies. If you or someone else has chest pain, severe breathlessness, heavy bleeding, signs of stroke (face drooping, arm weakness, slurred speech), convulsions, or thoughts of self-harm, call 108 now or go to the nearest hospital emergency department. Do not wait for an online answer.";
+  "Some symptoms can be emergencies. If you or someone else has chest pain, severe breathlessness, heavy bleeding, signs of stroke (face drooping, arm weakness, slurred speech), convulsions, or thoughts of self-harm, call 108 or 112 now, or go to the nearest hospital emergency department. Do not wait for an online answer.";

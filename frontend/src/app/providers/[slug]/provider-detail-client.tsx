@@ -17,8 +17,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import type { ProviderDetail, SavedProviderDto } from "@swasthya/shared";
-import { ROOM_CATEGORY_LABELS, SERVICE_CATEGORY_LABELS } from "@swasthya/shared";
+import type { ProviderDetail, SavedProviderDto } from "@medilo/shared";
+import { ROOM_CATEGORY_LABELS, SERVICE_CATEGORY_LABELS } from "@medilo/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Callout, MedicalDisclaimer } from "@/components/ui/callout";
@@ -26,7 +26,8 @@ import { EmptyState, LoadingState, SectionHeading } from "@/components/ui/primit
 import { api, ApiError, errorMessage, fieldErrorMap, isAbortError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
 import { formatDate, formatDateTime, formatInrRange, freshnessLabel } from "@/lib/format";
-import { directionsUrl, getMapProvider, osmEmbedUrl } from "@/lib/map";
+import { LeafletMap } from "@/components/leaflet-map";
+import { directionsUrl } from "@/lib/map";
 
 export function ProviderDetailClient({ slug }: { slug: string }) {
   const { user, loading: authLoading } = useAuth();
@@ -149,8 +150,6 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
 
   if (!provider) return null;
 
-  const mapProvider = getMapProvider();
-  const mapSrc = osmEmbedUrl(provider.latitude, provider.longitude);
   const mapLink = directionsUrl(provider.latitude, provider.longitude);
   const loginHref = `/login?next=${encodeURIComponent(`/providers/${provider.slug}`)}`;
 
@@ -187,7 +186,7 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
                   Verified listing
                 </Badge>
               ) : !provider.isDemo ? (
-                <Badge tone="outline">Not verified by Swasthya Setu</Badge>
+                <Badge tone="outline">Not verified by Medilo</Badge>
               ) : null}
             </div>
             <h1 className="text-3xl font-semibold sm:text-4xl">{provider.name}</h1>
@@ -342,7 +341,7 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
         <p>
           {provider.dataSource.name === "OpenStreetMap"
             ? "This community-mapped listing has not been independently verified. Confirm the facility, contact details, services, hours, and prices directly before making a decision."
-            : "This directory entry is maintained by Swasthya Setu. Confirm current details and prices directly with the facility."}{" "}
+            : "This directory entry is maintained by Medilo. Confirm current details and prices directly with the facility."}{" "}
           {provider.dataSource.url ? (
             <a
               href={provider.dataSource.url}
@@ -499,25 +498,35 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
                 {provider.addressLine}, {provider.city}, {provider.state} — {provider.pincode}
               </p>
             </div>
-            {mapProvider === "osm" ? (
-              <div className="px-5">
-                <iframe
-                  title={`Illustrative map around ${provider.name}, ${provider.city}`}
-                  src={mapSrc}
-                  className="h-56 w-full rounded-xl border border-border bg-muted"
-                  loading="lazy"
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
-                <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-                  Map via OpenStreetMap (keyless). Data © OpenStreetMap contributors. The pin is illustrative
-                  — confirm the exact address with the provider.
-                </p>
-              </div>
-            ) : (
-              <p className="px-5 text-sm text-muted-foreground">
-                Map embeds are disabled because Google Maps is selected. Use the directions link below.
+            <div className="px-5">
+              <LeafletMap
+                markers={[
+                  {
+                    id: provider.id,
+                    slug: provider.slug,
+                    name: provider.name,
+                    subtitle: provider.city,
+                    address: provider.addressLine || undefined,
+                    latitude: provider.latitude,
+                    longitude: provider.longitude,
+                  },
+                ]}
+                heightClassName="h-56"
+                singleZoom={15}
+              />
+              <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
+                Interactive map via OpenStreetMap (no API key required). Data &copy;{" "}
+                <a
+                  href="https://www.openstreetmap.org/copyright"
+                  target="_blank"
+                  rel="noreferrer"
+                  className="underline underline-offset-2"
+                >
+                  OpenStreetMap contributors
+                </a>
+                . The pin is illustrative — confirm the exact address with the provider.
               </p>
-            )}
+            </div>
             <div className="p-5 pt-3">
               <a
                 href={mapLink}

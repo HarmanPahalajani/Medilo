@@ -1,7 +1,7 @@
 import { AlertTriangle, CheckCircle2, Info, ShieldAlert } from "lucide-react";
 import type { ReactNode } from "react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/coss/alert";
-import { AI_DISCLAIMER } from "@swasthya/shared";
+import { AI_DISCLAIMER } from "@medilo/shared";
 import { cn } from "@/lib/utils";
 
 export type CalloutTone = "info" | "success" | "warning" | "error" | "brand";
@@ -85,7 +85,7 @@ export function EmergencyCallout({ className, compact = false }: { className?: s
             </a>{" "}
             now or go to the nearest hospital emergency department.
           </p>
-          <p>Do not wait for an online answer. Swasthya Setu is not an emergency service.</p>
+          <p>Do not wait for an online answer. Medilo is not an emergency service.</p>
         </>
       )}
     </Callout>
@@ -105,7 +105,7 @@ export function DemoDataNotice({ className, children }: { className?: string; ch
     <Callout tone="warning" title="Synthetic demo data" className={className} role="note">
       <p>
         {children ??
-          "Every provider, price and care plan in this build is synthetic demo data created to show how Swasthya Setu works. Nothing here is a real listing, real tariff or medical advice."}
+          "Every provider, price and care plan in this build is synthetic demo data created to show how Medilo works. Nothing here is a real listing, real tariff or medical advice."}
       </p>
     </Callout>
   );

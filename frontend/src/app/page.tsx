@@ -3,7 +3,6 @@ import {
   ArrowUpRight,
   Bookmark,
   Calculator,
-  CheckCircle2,
   ClipboardList,
   FileCheck2,
   Languages,
@@ -11,11 +10,10 @@ import {
   MapPin,
   MessageCircleHeart,
   Search,
-  Sparkles,
   Stethoscope,
 } from "lucide-react";
 import Link from "next/link";
-import ShinyText from "@/components/react-bits/ShinyText";
+import { HomeHeroCopy } from "@/components/home-hero";
 import SpotlightCard from "@/components/react-bits/SpotlightCard";
 import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
@@ -82,52 +80,7 @@ export default function LandingPage() {
     <div className="page-shell space-y-16 sm:space-y-20">
       {/* Hero */}
       <section className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
-        <div className="animate-rise space-y-6">
-          <div className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-sage px-3.5 py-1.5">
-            <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
-            <ShinyText
-              text="For Tier 2 & Tier 3 India"
-              color="#0b574f"
-              shineColor="#5fb8ab"
-              speed={3.6}
-              className="text-xs font-semibold uppercase tracking-[0.16em]"
-              disabled={false}
-            />
-          </div>
-
-          <h1 className="text-4xl font-semibold leading-[1.08] sm:text-5xl lg:text-[3.4rem]">
-            Find the right care.
-            <br />
-            Know the likely cost.
-            <span className="block text-primary">Move forward with a plan.</span>
-          </h1>
-
-          <p className="max-w-xl text-pretty text-lg leading-relaxed text-ink-soft">
-            Swasthya Setu helps families in smaller Indian cities find relevant providers, understand
-            indicative treatment costs before they commit, and organise the next steps — calmly and
-            privately.
-          </p>
-
-          <div className="flex flex-wrap gap-3">
-            <ButtonLink href="/providers" size="lg">
-              <Search aria-hidden="true" />
-              Find care near you
-            </ButtonLink>
-            <ButtonLink href="/estimator" variant="outline" size="lg">
-              <Calculator aria-hidden="true" />
-              Estimate a cost
-            </ButtonLink>
-          </div>
-
-          <ul className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-sm text-ink-soft">
-            {["Live map-source search", "English & हिंदी", "No invented prices"].map((item) => (
-              <li key={item} className="inline-flex items-center gap-1.5">
-                <CheckCircle2 className="size-4 text-primary" aria-hidden="true" />
-                {item}
-              </li>
-            ))}
-          </ul>
-        </div>
+        <HomeHeroCopy />
 
         {/* Right: illustrative care journey */}
         <div className="animate-rise animate-rise-2 relative">
@@ -242,7 +195,7 @@ export default function LandingPage() {
         <SectionHeading
           eyebrow="What you can do"
           title="Four calm steps, no false promises"
-          description="Swasthya Setu is a navigation tool. It helps you ask better questions and compare options; your clinician makes the medical decisions."
+          description="Medilo is a navigation tool. It helps you ask better questions and compare options; your clinician makes the medical decisions."
         />
         <div className="grid gap-5 sm:grid-cols-2">
           {STEPS.map((step) => (

@@ -24,7 +24,7 @@ import type {
   ProviderDirectorySearchInput,
   ServiceCategory,
   SpecialtyDto,
-} from "@swasthya/shared";
+} from "@medilo/shared";
 import {
   PROVIDER_TYPE_LABELS,
   PROVIDER_TYPES,
@@ -32,7 +32,7 @@ import {
   ROOM_CATEGORY_LABELS,
   SERVICE_CATEGORIES,
   SERVICE_CATEGORY_LABELS,
-} from "@swasthya/shared";
+} from "@medilo/shared";
 import type { Database } from "../db/client";
 import {
   dataSources,
@@ -250,7 +250,7 @@ export async function searchProviders(
     return {
       ...row,
       dataSource: {
-        name: row.externalSource === "openstreetmap" ? "OpenStreetMap" : "Swasthya Setu directory",
+        name: row.externalSource === "openstreetmap" ? "OpenStreetMap" : "Medilo directory",
         url: row.sourceUrl,
         updatedAt: row.sourceUpdatedAt?.toISOString() ?? null,
         syncedAt: row.lastSyncedAt?.toISOString() ?? null,
@@ -343,7 +343,7 @@ export async function getProviderBySlug(
     ...provider,
     dataSource: {
       name:
-        provider.externalSource === "openstreetmap" ? "OpenStreetMap" : "Swasthya Setu directory",
+        provider.externalSource === "openstreetmap" ? "OpenStreetMap" : "Medilo directory",
       url: provider.sourceUrl,
       updatedAt: provider.sourceUpdatedAt?.toISOString() ?? null,
       syncedAt: provider.lastSyncedAt?.toISOString() ?? null,

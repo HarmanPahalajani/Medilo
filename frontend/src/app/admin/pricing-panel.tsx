@@ -8,13 +8,13 @@ import type {
   PaginationMeta,
   PriceConfidence,
   RoomCategory,
-} from "@swasthya/shared";
+} from "@medilo/shared";
 import {
   PRICE_CONFIDENCES,
   PRICE_CONFIDENCE_LABELS,
   ROOM_CATEGORIES,
   ROOM_CATEGORY_LABELS,
-} from "@swasthya/shared";
+} from "@medilo/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";

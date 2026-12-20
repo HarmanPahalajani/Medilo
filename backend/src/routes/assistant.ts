@@ -1,6 +1,6 @@
 import type { FastifyInstance } from "fastify";
-import { assistantRequestSchema, guideRequestSchema } from "@swasthya/shared";
-import { sendData } from "../lib/http";
+import { assistantRequestSchema, guideRequestSchema } from "@medilo/shared";
+import { getClientIp, sendData } from "../lib/http";
 import { parseInput } from "../lib/validate";
 import { buildNavigationGuide } from "../services/navigationGuide";
 import type { RouteDeps } from "./deps";
@@ -17,7 +17,7 @@ export function registerAssistantRoutes(app: FastifyInstance, deps: RouteDeps): 
     { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
     async (request, reply) => {
       const input = parseInput(assistantRequestSchema, request.body);
-      const answer = await assistant.reply(input);
+      const answer = await assistant.reply(input, getClientIp(request));
       return sendData(reply, answer);
     },
   );

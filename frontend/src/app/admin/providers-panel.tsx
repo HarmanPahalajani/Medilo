@@ -2,8 +2,8 @@
 
 import { Pencil, Plus, RotateCcw, Search } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import type { AdminProvider, PaginationMeta, ProviderType } from "@swasthya/shared";
-import { PROVIDER_TYPE_LABELS, PROVIDER_TYPES } from "@swasthya/shared";
+import type { AdminProvider, PaginationMeta, ProviderType } from "@medilo/shared";
+import { PROVIDER_TYPE_LABELS, PROVIDER_TYPES } from "@medilo/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";

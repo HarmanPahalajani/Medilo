@@ -1,13 +1,13 @@
 import "../config/load-env";
 import { createHash } from "node:crypto";
-import { count } from "drizzle-orm";
+import { count, eq } from "drizzle-orm";
 import type {
   PriceConfidence,
   ProviderType,
   RoomCategory,
   ServiceCategory,
   SourceType,
-} from "@swasthya/shared";
+} from "@medilo/shared";
 import { loadConfig } from "../config/env";
 import { hashPassword } from "../lib/password";
 import { createDatabase, type Database } from "./client";
@@ -40,9 +40,9 @@ const daysAgo = (days: number): Date => new Date(Date.now() - days * 86_400_000)
 const daysAhead = (days: number): Date => new Date(Date.now() + days * 86_400_000);
 const isoDate = (date: Date): string => date.toISOString().slice(0, 10);
 
-export const DEMO_PATIENT_EMAIL = "patient@swasthyasetu.demo";
+export const DEMO_PATIENT_EMAIL = "patient@medilo.demo";
 export const DEMO_PATIENT_PASSWORD = "PatientDemo!2026";
-export const DEMO_ADMIN_EMAIL = "admin@swasthyasetu.demo";
+export const DEMO_ADMIN_EMAIL = "admin@medilo.demo";
 
 interface SeedSpecialty {
   key: string;
@@ -107,7 +107,7 @@ interface SeedSource {
 const seedSources: SeedSource[] = [
   {
     key: "synthetic",
-    name: "Swasthya Setu synthetic tariff dataset (demo)",
+    name: "Medilo synthetic tariff dataset (demo)",
     publisher: "Hackathon demo data",
     url: null,
     type: "synthetic_demo",
@@ -632,11 +632,6 @@ export async function seedDatabase(
   db: Database,
   options: { adminPassword: string } = { adminPassword: "AdminDemo!2026" },
 ): Promise<SeedResult> {
-  const [existing] = await db.select({ value: count() }).from(providers);
-  if ((existing?.value ?? 0) > 0) {
-    return { seeded: false, providers: existing?.value ?? 0, services: 0, pricingRecords: 0 };
-  }
-
   const adminHash = await hashPassword(options.adminPassword);
   const patientHash = await hashPassword(DEMO_PATIENT_PASSWORD);
 
@@ -648,9 +643,16 @@ export async function seedDatabase(
   const patientId = stableId("user:patient");
   const planId = stableId("care-plan:demo-cataract");
 
+  const [beforeProviders] = await db
+    .select({ value: count() })
+    .from(providers)
+    .where(eq(providers.isDemo, true));
+  const alreadySeeded = (beforeProviders?.value ?? 0) >= seedProviders.length;
+
   await db.transaction(async (tx) => {
-    await tx.insert(users).values([
-      {
+    await tx
+      .insert(users)
+      .values({
         id: adminId,
         email: DEMO_ADMIN_EMAIL,
         passwordHash: adminHash,
@@ -658,8 +660,15 @@ export async function seedDatabase(
         role: "admin",
         isDemo: true,
         consentAt: daysAgo(30),
-      },
-      {
+      })
+      .onConflictDoUpdate({
+        target: users.id,
+        set: { passwordHash: adminHash },
+      });
+
+    await tx
+      .insert(users)
+      .values({
         id: patientId,
         email: DEMO_PATIENT_EMAIL,
         passwordHash: patientHash,
@@ -667,81 +676,99 @@ export async function seedDatabase(
         role: "patient",
         isDemo: true,
         consentAt: daysAgo(20),
-      },
-    ]);
+      })
+      .onConflictDoNothing();
 
-    await tx.insert(specialties).values(
-      seedSpecialties.map((s) => ({
-        id: specialtyIds.get(s.key)!,
-        slug: s.key,
-        name: s.name,
-        description: s.description,
-      })),
-    );
-
-    await tx.insert(services).values(
-      seedServices.map((s) => ({
-        id: serviceIds.get(s.key)!,
-        slug: s.key,
-        name: s.name,
-        category: s.category,
-        description: s.description,
-        isDemo: true,
-      })),
-    );
-
-    await tx.insert(serviceComponents).values(
-      seedComponents.map((c) => ({
-        id: stableId(`component:${c.parent}:${c.component}`),
-        parentServiceId: serviceIds.get(c.parent)!,
-        componentServiceId: serviceIds.get(c.component)!,
-        quantity: c.quantity,
-        note: c.note ?? null,
-      })),
-    );
-
-    await tx.insert(dataSources).values(
-      seedSources.map((s) => ({
-        id: sourceIds.get(s.key)!,
-        name: s.name,
-        publisher: s.publisher,
-        url: s.url,
-        type: s.type,
-        description: s.description,
-        lastVerifiedAt: daysAgo(s.checkedDaysAgo),
-        isDemo: true,
-      })),
-    );
-
-    await tx.insert(providers).values(
-      seedProviders.map((s) => ({
-        id: providerIds.get(s.key)!,
-        slug: s.key,
-        name: s.name,
-        type: s.type,
-        description: s.description,
-        addressLine: s.addressLine,
-        city: s.city,
-        state: s.state,
-        pincode: s.pincode,
-        latitude: s.latitude,
-        longitude: s.longitude,
-        phone: s.phone,
-        website: s.website,
-        verified: s.verified,
-        active: true,
-        isDemo: true,
-      })),
-    );
-
-    await tx.insert(providerSpecialties).values(
-      seedProviders.flatMap((provider) =>
-        provider.specialties.map((specialtyKey) => ({
-          providerId: providerIds.get(provider.key)!,
-          specialtyId: specialtyIds.get(specialtyKey)!,
+    await tx
+      .insert(specialties)
+      .values(
+        seedSpecialties.map((s) => ({
+          id: specialtyIds.get(s.key)!,
+          slug: s.key,
+          name: s.name,
+          description: s.description,
         })),
-      ),
-    );
+      )
+      .onConflictDoNothing();
+
+    await tx
+      .insert(services)
+      .values(
+        seedServices.map((s) => ({
+          id: serviceIds.get(s.key)!,
+          slug: s.key,
+          name: s.name,
+          category: s.category,
+          description: s.description,
+          isDemo: true,
+        })),
+      )
+      .onConflictDoNothing();
+
+    await tx
+      .insert(serviceComponents)
+      .values(
+        seedComponents.map((c) => ({
+          id: stableId(`component:${c.parent}:${c.component}`),
+          parentServiceId: serviceIds.get(c.parent)!,
+          componentServiceId: serviceIds.get(c.component)!,
+          quantity: c.quantity,
+          note: c.note ?? null,
+        })),
+      )
+      .onConflictDoNothing();
+
+    await tx
+      .insert(dataSources)
+      .values(
+        seedSources.map((s) => ({
+          id: sourceIds.get(s.key)!,
+          name: s.name,
+          publisher: s.publisher,
+          url: s.url,
+          type: s.type,
+          description: s.description,
+          lastVerifiedAt: daysAgo(s.checkedDaysAgo),
+          isDemo: true,
+        })),
+      )
+      .onConflictDoNothing();
+
+    await tx
+      .insert(providers)
+      .values(
+        seedProviders.map((s) => ({
+          id: providerIds.get(s.key)!,
+          slug: s.key,
+          name: s.name,
+          type: s.type,
+          description: s.description,
+          addressLine: s.addressLine,
+          city: s.city,
+          state: s.state,
+          pincode: s.pincode,
+          latitude: s.latitude,
+          longitude: s.longitude,
+          phone: s.phone,
+          website: s.website,
+          verified: s.verified,
+          active: true,
+          isDemo: true,
+        })),
+      )
+      .onConflictDoNothing();
+
+    await tx
+      .insert(providerSpecialties)
+      .values(
+        seedProviders.flatMap((provider) =>
+          provider.specialties.map((specialtyKey) => ({
+            providerId: providerIds.get(provider.key)!,
+            specialtyId: specialtyIds.get(specialtyKey)!,
+          })),
+        ),
+      )
+      .onConflictDoNothing();
 
     const offeredPairs = new Map<string, { providerId: string; serviceId: string }>();
     for (const price of seedPrices) {
@@ -753,136 +780,163 @@ export async function seedDatabase(
         });
       }
     }
-    await tx.insert(providerServices).values(
-      [...offeredPairs.values()].map((pair) => ({
-        id: stableId(`offering:${pair.providerId}:${pair.serviceId}`),
-        ...pair,
-      })),
-    );
+    await tx
+      .insert(providerServices)
+      .values(
+        [...offeredPairs.values()].map((pair) => ({
+          id: stableId(`offering:${pair.providerId}:${pair.serviceId}`),
+          ...pair,
+        })),
+      )
+      .onConflictDoNothing();
 
-    await tx.insert(pricingRecords).values(
-      seedPrices.map((price) => ({
-        id: stableId(
-          `price:${price.provider}:${price.service}:${price.room ?? "none"}:${price.min}:${price.max}`,
-        ),
-        providerId: providerIds.get(price.provider)!,
-        serviceId: serviceIds.get(price.service)!,
-        roomCategory: price.room ?? null,
-        minPrice: price.min,
-        maxPrice: price.max,
-        confidence: price.confidence,
-        sourceId: sourceIds.get(price.source)!,
-        effectiveFrom: isoDate(daysAgo(180)),
-        effectiveTo: null,
-        lastUpdatedAt: daysAgo(price.ageDays),
-        notes: price.notes ?? null,
-        active: true,
-        isDemo: true,
-      })),
-    );
+    await tx
+      .insert(pricingRecords)
+      .values(
+        seedPrices.map((price) => ({
+          id: stableId(
+            `price:${price.provider}:${price.service}:${price.room ?? "none"}:${price.min}:${price.max}`,
+          ),
+          providerId: providerIds.get(price.provider)!,
+          serviceId: serviceIds.get(price.service)!,
+          roomCategory: price.room ?? null,
+          minPrice: price.min,
+          maxPrice: price.max,
+          confidence: price.confidence,
+          sourceId: sourceIds.get(price.source)!,
+          effectiveFrom: isoDate(daysAgo(180)),
+          effectiveTo: null,
+          lastUpdatedAt: daysAgo(price.ageDays),
+          notes: price.notes ?? null,
+          active: true,
+          isDemo: true,
+        })),
+      )
+      .onConflictDoNothing();
 
-    await tx.insert(savedProviders).values([
-      { userId: patientId, providerId: providerIds.get("arogya-care-hospital")! },
-      { userId: patientId, providerId: providerIds.get("dhanvantari-diagnostics")! },
-    ]);
+    if (!alreadySeeded) {
+      await tx
+        .insert(savedProviders)
+        .values([
+          { userId: patientId, providerId: providerIds.get("arogya-care-hospital")! },
+          { userId: patientId, providerId: providerIds.get("dhanvantari-diagnostics")! },
+        ])
+        .onConflictDoNothing();
 
-    await tx.insert(carePlans).values({
-      id: planId,
-      userId: patientId,
-      title: "Cataract care journey (demo)",
-      notes: "Synthetic demo plan showing appointments, tests, expenses and reminders. Not medical advice.",
-      status: "active",
-    });
+      await tx
+        .insert(carePlans)
+        .values({
+          id: planId,
+          userId: patientId,
+          title: "Cataract care journey (demo)",
+          notes:
+            "Synthetic demo plan showing appointments, tests, expenses and reminders. Not medical advice.",
+          status: "active",
+        })
+        .onConflictDoNothing();
 
-    const appointmentOne = stableId("appointment:demo-eye-check");
-    const appointmentTwo = stableId("appointment:demo-surgery");
-    await tx.insert(appointments).values([
-      {
-        id: appointmentOne,
-        carePlanId: planId,
-        providerId: providerIds.get("pink-city-eye-hospital")!,
-        serviceId: serviceIds.get("eye-biometry")!,
-        title: "Pre-surgery eye measurements",
-        scheduledAt: daysAhead(5),
-        status: "planned",
-        notes: "Bring current glasses and any previous eye records.",
-      },
-      {
-        id: appointmentTwo,
-        carePlanId: planId,
-        providerId: providerIds.get("arogya-care-hospital")!,
-        serviceId: serviceIds.get("cataract-surgery")!,
-        title: "Cataract surgery discussion",
-        scheduledAt: daysAhead(20),
-        status: "planned",
-        notes: "Confirm lens choice, fasting instructions and a ride home.",
-      },
-    ]);
+      const appointmentOne = stableId("appointment:demo-eye-check");
+      const appointmentTwo = stableId("appointment:demo-surgery");
+      await tx
+        .insert(appointments)
+        .values([
+          {
+            id: appointmentOne,
+            carePlanId: planId,
+            providerId: providerIds.get("pink-city-eye-hospital")!,
+            serviceId: serviceIds.get("eye-biometry")!,
+            title: "Pre-surgery eye measurements",
+            scheduledAt: daysAhead(5),
+            status: "planned",
+            notes: "Bring current glasses and any previous eye records.",
+          },
+          {
+            id: appointmentTwo,
+            carePlanId: planId,
+            providerId: providerIds.get("arogya-care-hospital")!,
+            serviceId: serviceIds.get("cataract-surgery")!,
+            title: "Cataract surgery discussion",
+            scheduledAt: daysAhead(20),
+            status: "planned",
+            notes: "Confirm lens choice, fasting instructions and a ride home.",
+          },
+        ])
+        .onConflictDoNothing();
 
-    await tx.insert(plannedExpenses).values([
-      {
-        id: stableId("expense:demo-consult"),
-        carePlanId: planId,
-        appointmentId: appointmentOne,
-        label: "Eye consultation",
-        amount: 700,
-        category: "consultation",
-        status: "paid",
-      },
-      {
-        id: stableId("expense:demo-biometry"),
-        carePlanId: planId,
-        appointmentId: appointmentOne,
-        label: "Eye biometry",
-        amount: 900,
-        category: "diagnostics",
-        status: "planned",
-      },
-      {
-        id: stableId("expense:demo-surgery"),
-        carePlanId: planId,
-        appointmentId: appointmentTwo,
-        label: "Cataract surgery (indicative budget)",
-        amount: 38000,
-        category: "procedure",
-        status: "planned",
-      },
-    ]);
+      await tx
+        .insert(plannedExpenses)
+        .values([
+          {
+            id: stableId("expense:demo-consult"),
+            carePlanId: planId,
+            appointmentId: appointmentOne,
+            label: "Eye consultation",
+            amount: 700,
+            category: "consultation",
+            status: "paid",
+          },
+          {
+            id: stableId("expense:demo-biometry"),
+            carePlanId: planId,
+            appointmentId: appointmentOne,
+            label: "Eye biometry",
+            amount: 900,
+            category: "diagnostics",
+            status: "planned",
+          },
+          {
+            id: stableId("expense:demo-surgery"),
+            carePlanId: planId,
+            appointmentId: appointmentTwo,
+            label: "Cataract surgery (indicative budget)",
+            amount: 38000,
+            category: "procedure",
+            status: "planned",
+          },
+        ])
+        .onConflictDoNothing();
 
-    await tx.insert(reminders).values([
-      {
-        id: stableId("reminder:demo-records"),
-        carePlanId: planId,
-        title: "Keep previous prescriptions and glasses ready",
-        dueAt: daysAhead(3),
-        completed: false,
-      },
-      {
-        id: stableId("reminder:demo-transport"),
-        carePlanId: planId,
-        title: "Arrange transport home after surgery",
-        dueAt: daysAhead(19),
-        completed: false,
-      },
-    ]);
+      await tx
+        .insert(reminders)
+        .values([
+          {
+            id: stableId("reminder:demo-records"),
+            carePlanId: planId,
+            title: "Keep previous prescriptions and glasses ready",
+            dueAt: daysAhead(3),
+            completed: false,
+          },
+          {
+            id: stableId("reminder:demo-transport"),
+            carePlanId: planId,
+            title: "Arrange transport home after surgery",
+            dueAt: daysAhead(19),
+            completed: false,
+          },
+        ])
+        .onConflictDoNothing();
 
-    await tx.insert(auditEvents).values({
-      id: stableId("audit:demo-seed"),
-      actorUserId: adminId,
-      action: "dataset.seed",
-      entityType: "dataset",
-      entityId: "demo-v1",
-      before: null,
-      after: {
-        note: "Synthetic demo dataset loaded",
-        providers: seedProviders.length,
-        pricingRecords: seedPrices.length,
-      },
-    });
+      await tx
+        .insert(auditEvents)
+        .values({
+          id: stableId("audit:demo-seed"),
+          actorUserId: adminId,
+          action: "dataset.seed",
+          entityType: "dataset",
+          entityId: "demo-v1",
+          before: null,
+          after: {
+            note: "Synthetic demo dataset loaded",
+            providers: seedProviders.length,
+            pricingRecords: seedPrices.length,
+          },
+        })
+        .onConflictDoNothing();
+    }
   });
 
   return {
-    seeded: true,
+    seeded: !alreadySeeded,
     providers: seedProviders.length,
     services: seedServices.length,
     pricingRecords: seedPrices.length,
@@ -891,10 +945,19 @@ export async function seedDatabase(
 
 async function main(): Promise<void> {
   const config = loadConfig();
-  const handle = createDatabase(config.dataDir);
+  if (!config.seedDemoOnStart) {
+    console.log("[db] SEED_DEMO_ON_START is false; skipping demo dataset seed");
+    return;
+  }
+  const handle = createDatabase({ dataDir: config.dataDir, sql: config.sql });
   try {
-    await runMigrations(handle.db);
-    console.log("[db] no synthetic records are seeded; provider listings sync from OpenStreetMap on search");
+    if (handle.mode === "pglite") {
+      await runMigrations(handle.db);
+    }
+    const result = await seedDatabase(handle.db, { adminPassword: config.seedAdminPassword });
+    console.log(
+      `[db] idempotent seed complete (${handle.mode}): seeded=${result.seeded}, providers=${result.providers}, services=${result.services}, pricingRecords=${result.pricingRecords}`,
+    );
   } finally {
     await handle.close();
   }

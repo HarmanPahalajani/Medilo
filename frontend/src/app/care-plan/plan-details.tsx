@@ -22,8 +22,8 @@ import type {
   ProviderSummary,
   ReminderDto,
   ServiceDto,
-} from "@swasthya/shared";
-import { EXPENSE_CATEGORIES, EXPENSE_STATUSES } from "@swasthya/shared";
+} from "@medilo/shared";
+import { EXPENSE_CATEGORIES, EXPENSE_STATUSES } from "@medilo/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";

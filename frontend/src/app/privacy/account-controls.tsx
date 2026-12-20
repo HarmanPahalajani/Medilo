@@ -250,7 +250,7 @@ function DeleteAccountCard({ isDemo, onDeleted }: { isDemo: boolean; onDeleted: 
       {isDemo ? (
         <Callout tone="info" title="Seeded demo accounts cannot be deleted" role="note">
           <p>
-            This account exists so anyone can try Swasthya Setu, so it is kept after sign-out. Use{" "}
+            This account exists so anyone can try Medilo, so it is kept after sign-out. Use{" "}
             <strong className="font-semibold text-foreground">Clear care data</strong> above to erase its saved
             items, or register your own account to test full deletion.
           </p>

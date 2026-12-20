@@ -1,5 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import type { ApiErrorBody } from "@swasthya/shared";
+import type { ApiErrorBody } from "@medilo/shared";
 import { createTestContext, type TestContext } from "./helpers";
 
 let ctx: TestContext;

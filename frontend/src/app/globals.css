@@ -128,6 +128,16 @@
   .tabular {
     font-variant-numeric: tabular-nums;
   }
+
+  .medilo-map-pin {
+    background: transparent;
+    border: none;
+  }
+
+  .leaflet-container {
+    font-family: var(--font-sans);
+    z-index: 0;
+  }
 }
 
 /* Subtle entrance motion; disabled entirely when the user prefers reduced motion. */

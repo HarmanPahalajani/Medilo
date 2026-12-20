@@ -80,6 +80,7 @@ export const users = pgTable(
   {
     id: uuid("id").primaryKey().defaultRandom(),
     email: text("email").notNull(),
+    firebaseUid: text("firebase_uid"),
     passwordHash: text("password_hash").notNull(),
     fullName: text("full_name").notNull(),
     role: userRoleEnum("role").notNull().default("patient"),
@@ -87,7 +88,10 @@ export const users = pgTable(
     consentAt: timestamp("consent_at", { withTimezone: true }).notNull(),
     ...timestamps,
   },
-  (table) => [uniqueIndex("users_email_unique").on(sql`lower(${table.email})`)],
+  (table) => [
+    uniqueIndex("users_email_unique").on(sql`lower(${table.email})`),
+    uniqueIndex("users_firebase_uid_unique").on(table.firebaseUid),
+  ],
 );
 
 /* ------------------------------------------------------------------ */

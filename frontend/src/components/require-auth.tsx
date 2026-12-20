@@ -40,7 +40,7 @@ export function AuthGate({
       <EmptyState
         icon={LockKeyhole}
         title="Sign in to continue"
-        description="This area is private to your Swasthya Setu account. Sign in or create a free account to view it."
+        description="This area is private to your Medilo account. Sign in or create a free account to view it."
         action={
           <>
             <ButtonLink href={loginHref}>Sign in</ButtonLink>

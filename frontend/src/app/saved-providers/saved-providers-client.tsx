@@ -11,8 +11,8 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import type { SavedProviderDto } from "@swasthya/shared";
-import { PROVIDER_TYPE_LABELS, type ProviderType } from "@swasthya/shared";
+import type { SavedProviderDto } from "@medilo/shared";
+import { PROVIDER_TYPE_LABELS, type ProviderType } from "@medilo/shared";
 import { AuthGate } from "@/components/require-auth";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";

@@ -195,7 +195,7 @@ export function RegisterClient({ next }: { next: string | null }) {
                   aria-describedby={errors.consent ? "consent-error" : "consent-hint"}
                   label={
                     <span>
-                      I consent to Swasthya Setu storing my account details and the care-plan information I
+                      I consent to Medilo storing my account details and the care-plan information I
                       choose to enter, so I can use the private care-plan features. I have read the{" "}
                       <Link
                         href="/privacy"
@@ -256,7 +256,7 @@ export function RegisterClient({ next }: { next: string | null }) {
 
           <Callout tone="warning" title="Synthetic data only" role="note">
             <p>
-              Swasthya Setu is a demonstration build. Please use invented information only — never enter real
+              Medilo is a demonstration build. Please use invented information only — never enter real
               diagnoses, reports, prescriptions or identity numbers.
             </p>
           </Callout>

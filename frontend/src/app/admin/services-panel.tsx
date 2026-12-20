@@ -2,8 +2,8 @@
 
 import { Pencil, Plus } from "lucide-react";
 import { useEffect, useState, type FormEvent } from "react";
-import type { AdminService, ServiceCategory } from "@swasthya/shared";
-import { SERVICE_CATEGORIES, SERVICE_CATEGORY_LABELS } from "@swasthya/shared";
+import type { AdminService, ServiceCategory } from "@medilo/shared";
+import { SERVICE_CATEGORIES, SERVICE_CATEGORY_LABELS } from "@medilo/shared";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";

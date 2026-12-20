@@ -25,7 +25,7 @@ export function SiteFooter() {
             <span className="flex size-9 items-center justify-center rounded-xl bg-[#1c7d71] text-white">
               <HeartPulse className="size-5" aria-hidden="true" />
             </span>
-            <span className="font-display text-xl font-semibold text-white">Swasthya Setu</span>
+            <span className="font-display text-xl font-semibold text-white">Medilo</span>
           </div>
           <p className="max-w-sm text-sm leading-relaxed text-[#b9cfc8]">
             A calm healthcare navigator for Tier 2 and Tier 3 India: find care, understand indicative
@@ -83,7 +83,7 @@ export function SiteFooter() {
       <div className="border-t border-white/10">
         <div className="page-shell flex flex-col gap-2 py-5 text-xs leading-relaxed text-[#9db9b0] sm:flex-row sm:items-center sm:justify-between">
           <p>
-            Provider locations are community-mapped and may be incomplete. Swasthya Setu does not
+            Provider locations are community-mapped and may be incomplete. Medilo does not
             verify clinical qualifications, diagnose, prescribe, or guarantee prices or outcomes.{" "}
             <a
               href="https://www.openstreetmap.org/copyright"
@@ -94,7 +94,7 @@ export function SiteFooter() {
               © OpenStreetMap contributors
             </a>
           </p>
-          <p className="shrink-0">© 2026 Swasthya Setu</p>
+          <p className="shrink-0">© 2026 Medilo</p>
         </div>
       </div>
     </footer>

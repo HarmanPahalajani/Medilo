@@ -1,23 +1,45 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
-import { Phone } from "lucide-react";
+import { EmergencyBanner } from "@/components/emergency-banner";
+import { OfflineIndicator, PWASetup } from "@/components/pwa-controls";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { AuthProvider } from "@/lib/auth-context";
+import { LanguageProvider } from "@/lib/language-context";
 import "./globals.css";
 
 export const metadata: Metadata = {
   title: {
-    default: "Swasthya Setu — find care, estimate costs, plan ahead",
-    template: "%s · Swasthya Setu",
+    default: "Medilo — Know the real cost of care.",
+    template: "%s · Medilo",
   },
   description:
-    "A healthcare navigator for India: find source-linked provider locations, see verified prices where available, get safe guidance, and keep a private care plan.",
-  applicationName: "Swasthya Setu",
+    "Know the real cost of care. A healthcare navigator for Tier 2 and Tier 3 India: find source-linked provider locations, estimate indicative costs, get safe guidance, and keep a private care plan.",
+  applicationName: "Medilo",
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/icon.svg", type: "image/svg+xml" },
+      { url: "/pwa-192x192.png", sizes: "192x192", type: "image/png" },
+      { url: "/pwa-512x512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+  },
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "Medilo",
+  },
+  openGraph: {
+    title: "Medilo — Know the real cost of care.",
+    description:
+      "Compare indicative treatment costs, find hospitals and diagnostics across Tier 2 & Tier 3 India, and keep a private care plan.",
+    type: "website",
+  },
 };
 
 export const viewport: Viewport = {
-  themeColor: "#f5f7f2",
+  themeColor: "#0e6b61",
   width: "device-width",
   initialScale: 1,
 };
@@ -33,28 +55,20 @@ export default function RootLayout({ children }: { children: ReactNode }) {
           Skip to main content
         </a>
 
-        <AuthProvider>
-          <div className="border-b border-destructive/15 bg-[#fdf1ef] text-[#5f1a14]">
-            <div className="page-shell flex flex-wrap items-center justify-center gap-x-2 gap-y-0.5 py-1.5 text-center text-xs sm:text-sm">
-              <Phone className="size-3.5 shrink-0" aria-hidden="true" />
-              <span>
-                <strong className="font-semibold">Medical emergency?</strong> Call{" "}
-                <a href="tel:108" className="font-bold underline underline-offset-2">
-                  108
-                </a>{" "}
-                — don&apos;t wait for an app.
-              </span>
-            </div>
-          </div>
+        <LanguageProvider>
+          <AuthProvider>
+            <PWASetup />
+            <EmergencyBanner />
+            <OfflineIndicator />
+            <SiteHeader />
 
-          <SiteHeader />
+            <main id="main-content" tabIndex={-1} className="min-h-[60vh] pb-8 pt-8 focus:outline-none sm:pt-10">
+              {children}
+            </main>
 
-          <main id="main-content" tabIndex={-1} className="min-h-[60vh] pb-8 pt-8 focus:outline-none sm:pt-10">
-            {children}
-          </main>
-
-          <SiteFooter />
-        </AuthProvider>
+            <SiteFooter />
+          </AuthProvider>
+        </LanguageProvider>
       </body>
     </html>
   );

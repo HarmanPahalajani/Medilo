@@ -10,3 +10,4 @@ backend/drizzle/meta/_journal.json.bak
 .DS_Store
 Thumbs.db
 *.tsbuildinfo
+bun.lock

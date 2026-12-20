@@ -5,7 +5,7 @@ import { RegisterClient } from "./register-client";
 export const metadata: Metadata = {
   title: "Create account",
   description:
-    "Create a private Swasthya Setu account to keep a care plan, saved providers, appointments, planned expenses and reminders.",
+    "Create a private Medilo account to keep a care plan, saved providers, appointments, planned expenses and reminders.",
 };
 
 function safeNextPath(value: string): string | null {

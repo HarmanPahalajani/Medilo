@@ -6,10 +6,12 @@ import { buildApp } from "./app";
 
 async function main(): Promise<void> {
   const config = loadConfig();
-  const handle = createDatabase(config.dataDir);
+  const handle = createDatabase({ dataDir: config.dataDir, sql: config.sql });
 
   try {
-    await runMigrations(handle.db);
+    if (handle.mode === "pglite") {
+      await runMigrations(handle.db);
+    }
 
     const app = await buildApp({ db: handle.db, config });
 
@@ -22,14 +24,14 @@ async function main(): Promise<void> {
     process.once("SIGINT", () => void shutdown("SIGINT"));
     process.once("SIGTERM", () => void shutdown("SIGTERM"));
 
-    await app.listen({ port: config.port, host: "0.0.0.0" });
+    await app.listen({ port: config.port, host: "127.0.0.1" });
     app.log.info(
       {
         port: config.port,
         assistant: config.ai.apiKey ? "configured" : "unavailable",
-        database: "embedded PostgreSQL (PGlite)",
+        database: handle.mode === "cloudsql" ? "Cloud SQL for PostgreSQL" : "embedded PostgreSQL (PGlite)",
       },
-      "Swasthya Setu API ready",
+      "Medilo API ready",
     );
   } catch (error) {
     console.error("[api] failed to start:", error);

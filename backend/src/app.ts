@@ -6,9 +6,10 @@ import { sql } from "drizzle-orm";
 import { ZodError } from "zod";
 import type { AppConfig } from "./config/env";
 import type { Database } from "./db/client";
+import { seedDatabase } from "./db/seed";
 import { createAuthGuards } from "./lib/auth-guards";
 import { AppError } from "./lib/errors";
-import { sendData } from "./lib/http";
+import { assertTrustedCookieOrigin, getClientIp, sendData } from "./lib/http";
 import { registerAdminRoutes } from "./routes/admin";
 import { registerAssistantRoutes } from "./routes/assistant";
 import { registerAuthRoutes } from "./routes/auth";
@@ -29,6 +30,8 @@ export interface BuildAppOptions {
   providerSearch?: ProviderSearchService;
 }
 
+const MUTATING_METHODS = new Set(["POST", "PUT", "PATCH", "DELETE"]);
+
 export async function buildApp(options: BuildAppOptions): Promise<FastifyInstance> {
   const { db, config } = options;
   const assistant = options.assistant ?? createAssistantService(config);
@@ -36,6 +39,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     options.providerSearch ?? createOpenStreetMapProviderSearch(db, config);
 
   const app = Fastify({
+    trustProxy: true,
     logger: config.isTest
       ? false
       : {
@@ -67,7 +71,13 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
 
   await app.register(cookie);
   await app.register(cors, {
-    origin: config.webOrigin,
+    origin(origin, callback) {
+      if (!origin || config.allowedOrigins.includes(origin)) {
+        callback(null, true);
+        return;
+      }
+      callback(null, false);
+    },
     credentials: true,
   });
 
@@ -76,14 +86,22 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
       global: false,
       max: 120,
       timeWindow: "1 minute",
+      keyGenerator: (request) => getClientIp(request),
     });
   }
+
+  app.addHook("onRequest", async (request) => {
+    if (MUTATING_METHODS.has(request.method.toUpperCase())) {
+      assertTrustedCookieOrigin(request, config);
+    }
+  });
 
   app.addHook("onSend", async (request, reply, payload) => {
     reply.header("x-content-type-options", "nosniff");
     reply.header("referrer-policy", "no-referrer");
     reply.header("x-frame-options", "DENY");
     reply.header("cache-control", "no-store");
+    reply.header("permissions-policy", "geolocation=(self), camera=(), microphone=()");
     reply.header("x-request-id", request.id);
     return payload;
   });
@@ -159,6 +177,22 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     });
   });
 
+  if (config.seedDemoOnStart && !config.isTest) {
+    let seedPromise: Promise<unknown> | null = null;
+    app.addHook("onRequest", async (request) => {
+      if (request.url.startsWith("/api/v1/health")) return;
+      if (!seedPromise) {
+        seedPromise = seedDatabase(db, { adminPassword: config.seedAdminPassword }).catch(
+          (err) => {
+            seedPromise = null;
+            throw err;
+          },
+        );
+      }
+      await seedPromise;
+    });
+  }
+
   const guards = createAuthGuards({ db, config });
   const deps: RouteDeps = { db, config, guards, assistant, providerSearch };
 
@@ -167,6 +201,7 @@ export async function buildApp(options: BuildAppOptions): Promise<FastifyInstanc
     return sendData(reply, {
       status: "ok",
       database: "ok",
+      version: "1.0.0",
       assistant: assistant.status().mode,
       environment: config.nodeEnv,
       time: new Date().toISOString(),

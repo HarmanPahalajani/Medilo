@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import type { CatalogResponse } from "@swasthya/shared";
+import type { CatalogResponse } from "@medilo/shared";
 import { api, errorMessage } from "./api";
 
 let cachedCatalog: CatalogResponse | null = null;

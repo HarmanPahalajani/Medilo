@@ -1,7 +1,7 @@
 import { ArrowUpRight, BadgeCheck, MapPin, Stethoscope } from "lucide-react";
 import Link from "next/link";
-import type { ProviderSummary } from "@swasthya/shared";
-import { PROVIDER_TYPE_LABELS } from "@swasthya/shared";
+import type { ProviderSummary } from "@medilo/shared";
+import { PROVIDER_TYPE_LABELS } from "@medilo/shared";
 import { Badge } from "@/components/ui/badge";
 import { formatDateTime, formatInr, formatKm } from "@/lib/format";
 

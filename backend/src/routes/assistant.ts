@@ -23,6 +23,45 @@ export function registerAssistantRoutes(app: FastifyInstance, deps: RouteDeps): 
   );
 
   app.post(
+    "/api/v1/assistant/stream",
+    { config: { rateLimit: { max: 10, timeWindow: "1 minute" } } },
+    async (request, reply) => {
+      const input = parseInput(assistantRequestSchema, request.body);
+      const latestMsg =
+        [...input.messages].reverse().find((m) => m.role === "user")?.content ?? "";
+
+      let fullText = "";
+      let mode = "ai";
+      try {
+        const answer = await assistant.reply(input, getClientIp(request));
+        fullText = answer.answer;
+        mode = answer.mode;
+      } catch {
+        const guide = buildNavigationGuide(latestMsg);
+        const specialtyText =
+          guide.matched.length > 0
+            ? `Suggested specialties: ${guide.matched.map((m) => `${m.name} (${m.reason})`).join("; ")}. `
+            : "";
+        fullText = `${specialtyText}${guide.steps.join(" ")} ${guide.disclaimer}`.trim();
+        mode = "guide_fallback";
+      }
+
+      reply.header("content-type", "text/event-stream; charset=utf-8");
+      reply.header("cache-control", "no-cache");
+      reply.header("connection", "keep-alive");
+
+      const words = fullText.split(/(\s+)/);
+      const chunks: string[] = [`data: ${JSON.stringify({ mode })}\n\n`];
+      for (let i = 0; i < words.length; i += 6) {
+        const delta = words.slice(i, i + 6).join("");
+        chunks.push(`data: ${JSON.stringify({ delta })}\n\n`);
+      }
+      chunks.push("data: [DONE]\n\n");
+      return reply.send(chunks.join(""));
+    },
+  );
+
+  app.post(
     "/api/v1/guide",
     { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } },
     async (request, reply) => {

@@ -1,12 +1,12 @@
-# CONTEXT (last updated: 2026-12-20T19:45:00Z — Phase 1 complete, awaiting approval)
+# CONTEXT (last updated: 2026-12-21T03:15:00+05:30 — Phases 2–6 complete)
 
 ## 1. Project in one paragraph
 Medilo (formerly Swasthya Setu) is a healthcare navigation, indicative cost estimation, and private care-planning platform (Web + PWA + Android preview APK) for Tier 2 and Tier 3 India (`"Know the real cost of care."`). Strict rules: no diagnosis/prescribing/dosing, all cost estimates labelled indicative with sources/dates/confidence, missing data flagged never invented, synthetic/authorized public data only, explicit privacy/consent/deletion controls, and graceful degradation without AI keys or network.
 
 ## 2. Current stage / phase
-- Stage/Phase: **Phase 1 — Complete (Android-only `mobile/` + `X-Forwarded-For` hardening)**
-- Approval status: Stopped at Phase 1 gate for user approval before Phase 2
-- Next gate: User runs `eas build -p android --profile preview` (PowerShell commands in `docs/MOBILE_RELEASE.md`), optionally republishes web/API for Leaflet + `X-Forwarded-For` updates, and approves Phase 2
+- Stage/Phase: **Phases 2–6 — Complete (Recovered from AI Studio Phase 1 baseline & completed through Phase 6)**
+- Approval status: All phases implemented, verified locally (`typecheck`, 54/54 `vitest`, `build`, `smoke`), and committed on `feature/medilo-mvp`
+- Next gate: Optional external `eas build -p android --profile preview` for downloadable `.apk` (`docs/MOBILE_RELEASE.md`) and Cloud Run publish
 
 ## 3. Environment facts (VERIFIED only)
 - Live Published URL: **`https://medilo-678728763778.asia-southeast1.run.app`** (16/16 smoke checks passed, Cloud SQL UUIDs verified identical, Bearer JWT verified live)
@@ -26,7 +26,7 @@ Medilo (formerly Swasthya Setu) is a healthcare navigation, indicative cost esti
 - `scripts/` — `smoke.ts`, `generate-pwa-icons.mjs`, `clean-next-build.mjs`
 - `src/db/` — Root Drizzle config/schema re-export for AI Studio `cloudsql.UpdateSchema`
 - `server.mjs` — Single-container production supervisor
-- `docs/` — `SUBMISSION.md`, `DEPLOY.md`, `MOBILE_RELEASE.md`
+- `docs/` — `SUBMISSION.md`, `DEPLOY.md`, `MOBILE_RELEASE.md`, `PHASE_REPORTS.md`, `ARCHITECTURE.md`, `EVALUATION.md`, `PRIVACY.md`, `SCALABILITY.md`
 
 ## 5. Naming scheme & Answers (APPROVED)
 - Product: **Medilo** (`"Know the real cost of care."`), branch `feature/medilo-mvp` (never touch original `main`)

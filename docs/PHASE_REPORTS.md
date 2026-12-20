@@ -1,0 +1,9 @@
+# Medilo — Phase Reports
+
+- **Phase 0 (Complete):** Medilo rename (`@medilo/*`, plain-English `ROUTES`), single-container `server.mjs`, Cloud SQL + PGlite hybrid DB, `SEED_DEMO_ON_START=true` upsert, hybrid cookie/Bearer + Firebase OAuth, PWA + offline `/emergency` shell, `scripts/smoke.ts`.
+- **Phase 1 (Complete):** Rightmost-hop `X-Forwarded-For` tightening (`clientIp.test.ts`), isolated Android-only `mobile/` (Expo SDK 58, `com.medilo.app`, OSM directions), Leaflet + OSM web maps (`D-010`, `D-011`).
+- **Phase 2 (Complete):** Multi-factor preference-weighted `providerRanker.ts`, hidden non-bill travel/stay/consumables costs, `family_profiles` CRUD with cross-user isolation, `pre-visit-kit` EN/HI checklist, `/profile` web page (`phase2DecisionSupport.test.ts`).
+- **Phase 3 (Complete):** Pure-TS `P25/P50/P75` ML quantile predictor (`mlCostPredictor.ts`), `/emergency` SOS (`112/108/102/104` + nearby hospitals), rules-based `schemeService.ts` (`PM-JAY`, `70+ Vaya Vandana`, `CGHS`, `ESIC`) on web & mobile (`phase3Features.test.ts`).
+- **Phase 4 (Complete):** `aiConfig.ts` SSE streaming with deterministic fallback, `scrubPii` (Aadhaar/PAN/phone/email), hospital bill line-item auditing, bilingual EN/HI report summarizer with red-flag detection on `/bill-review` & mobile (`phase4DocumentsAi.test.ts`).
+- **Phase 5 (Complete):** Crowdsourced price submissions with IQR/MAD outlier flagging (`submissionService.ts`), `/admin` Price Trust moderation queue + `audit_events` logging, bulk tariff importer, cross-user auth isolation & privacy tests (`phase5ModerationSecurity.test.ts`).
+- **Phase 6 (Complete):** Clean production build (`npm run build`), full Vitest suite (54/54 tests), local smoke test (`npm run smoke -- http://127.0.0.1:3000`), `mobile/` isolation verification, and finalized `README.md` + `docs/`.

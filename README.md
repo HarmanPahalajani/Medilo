@@ -30,4 +30,4 @@ In production (`npm run build && npm run start`), root `server.mjs` runs a **sin
 | `npm run db:migrate` / `npm run db:seed` | Run Drizzle migrations or idempotent demo seed |
 | `npm run smoke -- <base-url>` | Run live end-to-end verification checks against a running URL |
 
-See [`docs/DEPLOY.md`](docs/DEPLOY.md), [`docs/MOBILE_RELEASE.md`](docs/MOBILE_RELEASE.md), and [`docs/SUBMISSION.md`](docs/SUBMISSION.md) for deployment secrets, PWA setup, and walkthrough details.
+See [`docs/DEPLOY.md`](docs/DEPLOY.md), [`docs/MOBILE_RELEASE.md`](docs/MOBILE_RELEASE.md), [`docs/SUBMISSION.md`](docs/SUBMISSION.md), [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/EVALUATION.md`](docs/EVALUATION.md), [`docs/PRIVACY.md`](docs/PRIVACY.md), and [`docs/SCALABILITY.md`](docs/SCALABILITY.md).

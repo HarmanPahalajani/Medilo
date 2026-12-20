@@ -6,8 +6,8 @@ import { useCallback, useEffect, useState } from "react";
 import { AuthGate } from "@/components/require-auth";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, PageIntro } from "@/components/ui/primitives";
-import { apiFetch } from "@/lib/api";
+import { PageHeader } from "@/components/ui/primitives";
+import { api } from "@/lib/api";
 import { useLanguage } from "@/lib/language-context";
 
 export function ProfileClient() {
@@ -31,8 +31,8 @@ export function ProfileClient() {
     setError(null);
     try {
       const [profRes, kitRes] = await Promise.all([
-        apiFetch<FamilyProfileDto[]>("/profiles"),
-        apiFetch<PreVisitKitResponse>(`/pre-visit-kit?language=${lang}`),
+        api.get<FamilyProfileDto[]>("/profiles"),
+        api.get<PreVisitKitResponse>("/pre-visit-kit", { language: lang }),
       ]);
       setProfiles(profRes.data);
       setKit(kitRes.data);
@@ -53,23 +53,20 @@ export function ProfileClient() {
     setSaving(true);
     setError(null);
     try {
-      await apiFetch<FamilyProfileDto>("/profiles", {
-        method: "POST",
-        body: {
-          displayName: displayName.trim(),
-          relationship,
-          ageYears: ageYears ? Number(ageYears) : null,
-          city: city.trim() || null,
-          allergies: allergies
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean),
-          chronicConditions: conditions
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean),
-          isPrimary: profiles.length === 0,
-        },
+      await api.post<FamilyProfileDto>("/profiles", {
+        displayName: displayName.trim(),
+        relationship,
+        ageYears: ageYears ? Number(ageYears) : null,
+        city: city.trim() || null,
+        allergies: allergies
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        chronicConditions: conditions
+          .split(",")
+          .map((s) => s.trim())
+          .filter(Boolean),
+        isPrimary: profiles.length === 0,
       });
       setDisplayName("");
       setAgeYears("");
@@ -85,7 +82,7 @@ export function ProfileClient() {
 
   const handleDelete = async (id: string) => {
     try {
-      await apiFetch(`/profiles/${id}`, { method: "DELETE" });
+      await api.delete(`/profiles/${id}`);
       await loadData();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not remove profile.");
@@ -95,7 +92,7 @@ export function ProfileClient() {
   return (
     <AuthGate next="/profile">
       <div className="page-shell space-y-8 py-8">
-        <PageIntro
+        <PageHeader
           eyebrow={lang === "hi" ? "परिवार प्रोफ़ाइल" : "Family Care Profiles"}
           title={
             lang === "hi"
@@ -116,7 +113,7 @@ export function ProfileClient() {
         )}
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <Card className="space-y-5 p-6">
+          <section className="space-y-5 rounded-2xl border border-border bg-card p-6 shadow-sm">
             <div className="flex items-center gap-2">
               <UserRound className="size-5 text-primary" aria-hidden="true" />
               <h2 className="font-display text-lg font-semibold">
@@ -237,9 +234,9 @@ export function ProfileClient() {
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-medium">{p.displayName}</span>
-                          <Badge variant="outline">{p.relationship}</Badge>
-                          {p.ageYears !== null && <Badge variant="neutral">{p.ageYears} yrs</Badge>}
-                          {p.isPrimary && <Badge variant="success">Primary</Badge>}
+                          <Badge tone="outline">{p.relationship}</Badge>
+                          {p.ageYears !== null && <Badge tone="neutral">{p.ageYears} yrs</Badge>}
+                          {p.isPrimary && <Badge tone="green">Primary</Badge>}
                         </div>
                         {p.city && <p className="text-xs text-muted-foreground">{p.city}</p>}
                         {p.allergies.length > 0 && (
@@ -267,9 +264,9 @@ export function ProfileClient() {
                 </ul>
               )}
             </div>
-          </Card>
+          </section>
 
-          <Card className="space-y-4 p-6">
+          <section className="space-y-4 rounded-2xl border border-border bg-card p-6 shadow-sm">
             <div className="flex items-center gap-2">
               <ClipboardCheck className="size-5 text-primary" aria-hidden="true" />
               <h2 className="font-display text-lg font-semibold">
@@ -307,7 +304,7 @@ export function ProfileClient() {
                 </ul>
               </>
             )}
-          </Card>
+          </section>
         </div>
       </div>
     </AuthGate>

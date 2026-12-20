@@ -132,3 +132,11 @@ Permanent append-only architecture and product decision log.
   5. Keep admin credentials strictly out of `/mobile`; expose only the synthetic patient quick-fill (`patient@medilo.demo` / `PatientDemo!2026`) on `/login`.
 - Consequences: Root `npm run build` and Cloud Run publish size remain unaffected by mobile dependencies. Building the signed/installable `.apk` requires running `eas build -p android --profile preview` with an Expo account outside this sandbox (commands in `docs/MOBILE_RELEASE.md`).
 - Verified: Verified locally via root checks (`typecheck`, `test`, `build`, `smoke`) and clean static import audit on `/mobile`. Note: `mobile/node_modules` is intentionally not kept in the container to protect the 250 MB publish budget.
+
+## D-012 — Recovery from AI Studio Phase 5 sync loss & Phase 2–6 completion
+- Date: 2026-12-21
+- Phase: Phases 2–6
+- Status: Implemented & Verified
+- Context: AI Studio exhausted quota mid-Phase 5 before syncing Phase 2–5 files (exported as 0-byte stubs in `medilo.zip`).
+- Decision: Rebuilt Phases 2–5 cleanly from the intact Phase 1 codebase and `IMPLEMENTATION_PLAN.md` in `c:\Users\Win11 Pro\Desktop\Paypal Hackathon` on `feature/medilo-mvp` (Drizzle migration `0004_exotic_magneto.sql`, 20 tables), keeping `mobile/` isolated, zero new AI env vars (`AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` only), and Leaflet/OSM maps only.
+- Verified: Yes (`npm run typecheck`, `npm test` 54/54 across 9 files, `npm run build`, and `npm run smoke -- http://127.0.0.1:3000`).

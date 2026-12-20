@@ -30,19 +30,21 @@ function waitForLoopbackPort(port, host, timeoutMs = 25_000) {
   });
 }
 
-function resolveBin(name) {
-  const rootBin = resolve(ROOT, "node_modules/.bin", name);
-  if (existsSync(rootBin)) return rootBin;
-  const backendBin = resolve(ROOT, "backend/node_modules/.bin", name);
-  if (existsSync(backendBin)) return backendBin;
-  const frontendBin = resolve(ROOT, "frontend/node_modules/.bin", name);
-  if (existsSync(frontendBin)) return frontendBin;
-  return name;
+function resolveScript(relPath) {
+  const candidates = [
+    resolve(ROOT, "node_modules", relPath),
+    resolve(ROOT, "backend/node_modules", relPath),
+    resolve(ROOT, "frontend/node_modules", relPath),
+  ];
+  for (const p of candidates) {
+    if (existsSync(p)) return p;
+  }
+  throw new Error(`Could not locate ${relPath} in node_modules`);
 }
 
 async function main() {
-  const tsxBin = resolveBin("tsx");
-  const nextBin = resolveBin("next");
+  const tsxEntry = resolveScript("tsx/dist/cli.mjs");
+  const nextEntry = resolveScript("next/dist/bin/next");
 
   const apiEnv = {
     ...process.env,
@@ -50,7 +52,7 @@ async function main() {
   };
 
   console.log(`[supervisor] starting internal Fastify API on ${INTERNAL_HOST}:${INTERNAL_PORT}`);
-  const apiChild = spawn(tsxBin, ["src/server.ts"], {
+  const apiChild = spawn(process.execPath, [tsxEntry, "src/server.ts"], {
     cwd: resolve(ROOT, "backend"),
     env: apiEnv,
     stdio: "inherit",
@@ -81,7 +83,7 @@ async function main() {
   await waitForLoopbackPort(INTERNAL_PORT, INTERNAL_HOST);
 
   console.log(`[supervisor] starting Next.js web server on 0.0.0.0:${PUBLIC_PORT}`);
-  webChild = spawn(nextBin, ["start", "-H", "0.0.0.0", "-p", String(PUBLIC_PORT)], {
+  webChild = spawn(process.execPath, [nextEntry, "start", "-H", "0.0.0.0", "-p", String(PUBLIC_PORT)], {
     cwd: resolve(ROOT, "frontend"),
     env: {
       ...process.env,

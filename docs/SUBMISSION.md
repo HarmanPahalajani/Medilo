@@ -1,7 +1,7 @@
 # Medilo — Hackathon Submission & Judge Sheet
 
 > **Tagline:** Know the real cost of care.  
-> **Phase Status:** Phase 1 (Android-Only Mobile App Scaffolded + `X-Forwarded-For` Hardening)
+> **Phase Status:** Phase 6 Complete (Full Web + PWA + Isolated Android Expo App Verified)
 
 ## Public Links
 
@@ -39,12 +39,12 @@
 
 ## 5-Minute Judge Walkthrough
 
-1. **Discover Care (`/providers`):** Filter by **Jaipur** or **Lucknow**, switch between English and **हिंदी** in the top bar, and open **Pink City Eye Hospital** to inspect synthetic source provenance, freshness dates, and keyless OpenStreetMap embed.
-2. **Itemised Cost Estimator (`/estimator`):** Select **Cataract surgery** in **Jaipur**. Compare Pink City Eye Hospital vs Arogya Care Hospital line-by-line (consultation, biometry, procedure, medicines, follow-up), then check **Normal delivery** in **Coimbatore** to see how missing follow-up pricing is flagged honestly rather than guessed.
-3. **Safe Care Guide & Emergency Guardrail (`/assistant`):** Ask a question in Hindi or English (`"Chest pain"` immediately returns deterministic **108 / 112** guidance without waiting for AI). Try the offline rule-based Care Guide.
-4. **Private Family Care Plan (`/login` -> `/care-plan`):** Click **Fill demo patient** and sign in to view Ananya's cataract care journey, planned vs paid expenses, reminders, and saved providers.
-5. **Admin Governance & Audit Trail (`/admin`):** Sign in as `admin@medilo.demo`, inspect stats and pricing provenance, edit a record, and verify the transactional before/after audit log entry.
-6. **PWA & Offline Readiness:** Trigger **Install App** (or Add to Home Screen on iOS/Android) and verify `/offline-emergency.json` emergency numbers remain reachable offline.
+1. **Discover Care (`/providers`):** Filter by **Jaipur** or **Lucknow**, switch between English and **हिंदी** in the top bar, and open **Pink City Eye Hospital** to inspect synthetic source provenance, freshness dates, and keyless Leaflet/OpenStreetMap map.
+2. **Itemised Cost Estimator (`/estimator`):** Select **Cataract surgery** in **Jaipur**. Compare providers line-by-line, inspect weighted ranking + hidden travel/stay costs (`/api/v1/estimates/rank`) and `P25/P50/P75` ML quantile ranges (`/api/v1/estimates/predict`).
+3. **Govt Schemes & Emergency SOS (`/schemes`, `/emergency`):** Screen **PM-JAY / 70+ Vaya Vandana / CGHS / ESIC** eligibility on `/schemes`, and inspect Indian emergency helplines (`112/108/102/104`) + nearby hospitals on `/emergency`.
+4. **Bill Audit, Report Summarizer & Care Plan (`/bill-review`, `/profile`, `/care-plan`):** Click **Fill demo patient** on `/login` and sign in to audit a hospital bill (with automatic PII scrubbing), generate bilingual EN/HI report summaries, manage family profiles, and view Ananya's care plan.
+5. **Safe Care Guide & Admin Price-Trust Moderation (`/assistant`, `/admin`):** Test `"Chest pain"` on `/assistant` for immediate **108/112** guidance; sign in as `admin@medilo.demo` on `/admin` to review IQR/MAD-flagged community submissions and inspect the `audit_events` trail.
+6. **PWA & Android APK (`docs/MOBILE_RELEASE.md`):** Trigger **Install App** on web or build the Android preview APK via `eas build -p android --profile preview` in `mobile/`.
 
 ## Presentation Outline (5 Slides)
 

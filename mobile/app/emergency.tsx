@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { apiRequest } from "../src/lib/api";
+import { mobileApi } from "../src/lib/api";
 
 interface Helpline {
   label: string;
@@ -26,10 +26,11 @@ export default function EmergencyScreen() {
   const [facilities, setFacilities] = useState<Facility[]>([]);
 
   useEffect(() => {
-    apiRequest<{ helplines: Helpline[]; facilities: Facility[] }>("/emergency")
+    mobileApi
+      .get<{ helplines: Helpline[]; facilities: Facility[] }>("/emergency")
       .then((res) => {
-        setHelplines(res.helplines);
-        setFacilities(res.facilities);
+        setHelplines(res.data.helplines);
+        setFacilities(res.data.facilities);
       })
       .catch(() => {
         // Offline fallback helplines remain visible

@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { apiRequest } from "../src/lib/api";
+import { mobileApi } from "../src/lib/api";
 
 export default function BillReviewScreen() {
   const [total, setTotal] = useState("18500");
@@ -10,18 +10,15 @@ export default function BillReviewScreen() {
   const submitAudit = async () => {
     setStatus("Auditing...");
     try {
-      const res = await apiRequest<{ extractedItems: unknown[]; piiScrubbed: boolean }>(
+      const res = await mobileApi.post<{ extractedItems: unknown[]; piiScrubbed: boolean }>(
         "/bills/audit",
         {
-          method: "POST",
-          body: JSON.stringify({
-            totalBilledInr: Number(total) || 0,
-            rawText: billText,
-            consentToAnonymizedShare: false,
-          }),
+          totalBilledInr: Number(total) || 0,
+          rawText: billText,
+          consentToAnonymizedShare: false,
         },
       );
-      setStatus(`Saved audit (${res.extractedItems.length} items, PII scrubbed).`);
+      setStatus(`Saved audit (${res.data.extractedItems.length} items, PII scrubbed).`);
     } catch (err) {
       setStatus(err instanceof Error ? err.message : "Sign in first to audit bills.");
     }

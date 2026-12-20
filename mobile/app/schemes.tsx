@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { apiRequest } from "../src/lib/api";
+import { mobileApi } from "../src/lib/api";
 
 interface SchemeMatch {
   code: string;
@@ -19,14 +19,11 @@ export default function SchemesScreen() {
   const checkSchemes = async () => {
     setLoading(true);
     try {
-      const res = await apiRequest<{ matches: SchemeMatch[] }>("/schemes/match", {
-        method: "POST",
-        body: JSON.stringify({
-          ageYears: Number(age) || 35,
-          isBplOrRationCardHolder: bpl,
-        }),
+      const res = await mobileApi.post<{ matches: SchemeMatch[] }>("/schemes/match", {
+        ageYears: Number(age) || 35,
+        isBplOrRationCardHolder: bpl,
       });
-      setMatches(res.matches);
+      setMatches(res.data.matches);
     } finally {
       setLoading(false);
     }

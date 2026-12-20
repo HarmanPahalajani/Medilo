@@ -1,11 +1,12 @@
 import type { FastifyInstance } from "fastify";
 import { z } from "zod";
-import { estimateQuerySchema, rankingPreferencesSchema } from "@medilo/shared";
+import { estimateQuerySchema, mlPredictionRequestSchema, rankingPreferencesSchema } from "@medilo/shared";
 import { inArray } from "drizzle-orm";
 import { providers } from "../db/schema";
 import { sendData } from "../lib/http";
 import { parseInput } from "../lib/validate";
 import { estimateCare } from "../services/estimateService";
+import { predictServiceCostQuantiles } from "../services/mlCostPredictor";
 import { rankProviderOptions } from "../services/providerRanker";
 import type { RouteDeps } from "./deps";
 
@@ -64,5 +65,10 @@ export function registerEstimateRoutes(app: FastifyInstance, deps: RouteDeps): v
     );
 
     return sendData(reply, { estimate, ranked });
+  });
+
+  app.post("/api/v1/estimates/predict", async (request, reply) => {
+    const input = parseInput(mlPredictionRequestSchema, request.body);
+    return sendData(reply, await predictServiceCostQuantiles(db, input));
   });
 }

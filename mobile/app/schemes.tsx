@@ -1,6 +1,8 @@
 import { useState } from "react";
-import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { mobileApi } from "../src/lib/api";
+import { Linking, Pressable, ScrollView, StyleSheet, Text, TextInput } from "react-native";
+import { FadeInCard } from "@/components/FadeInCard";
+import { mobileApi } from "@/lib/api";
+import { colors } from "@/lib/theme";
 
 interface SchemeMatch {
   code: string;
@@ -33,7 +35,7 @@ export default function SchemesScreen() {
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
       <Text style={styles.title}>Govt Health Schemes</Text>
       <Text style={styles.subtitle}>
-        Indicative PM-JAY, Vaya Vandana (70+), CGHS & ESIC screening.
+        Check which government health schemes your family can use.
       </Text>
 
       <TextInput
@@ -55,53 +57,60 @@ export default function SchemesScreen() {
       </Pressable>
 
       {matches.map((m) => (
-        <View key={m.code} style={styles.card}>
+        <FadeInCard key={m.code} style={styles.card}>
           <Text style={styles.cardTitle}>{m.name}</Text>
           <Text style={styles.badge}>{m.eligibilityStatus.replace("_", " ")}</Text>
           {m.reasons.map((r) => (
-            <Text key={r} style={styles.reason}>• {r}</Text>
+            <Text key={r} style={styles.reason}>
+              • {r}
+            </Text>
           ))}
-          <Pressable onPress={() => Linking.openURL(m.officialUrl)}>
+          <Pressable onPress={() => Linking.openURL(m.officialUrl)} style={styles.linkBtn}>
             <Text style={styles.link}>Open official portal</Text>
           </Pressable>
-        </View>
+        </FadeInCard>
       ))}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f7faf8" },
+  container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16, gap: 12 },
-  title: { fontSize: 22, fontWeight: "700", color: "#0f172a" },
-  subtitle: { fontSize: 13, color: "#475569" },
+  title: { fontSize: 22, fontWeight: "700", color: colors.foreground },
+  subtitle: { fontSize: 15, color: colors.inkSoft },
   input: {
-    backgroundColor: "#ffffff",
-    borderColor: "#cbd5e1",
+    minHeight: 48,
+    backgroundColor: colors.card,
+    borderColor: colors.input,
     borderWidth: 1,
-    borderRadius: 10,
-    padding: 12,
-    fontSize: 15,
+    borderRadius: 12,
+    paddingHorizontal: 14,
+    fontSize: 16,
+    color: colors.foreground,
   },
-  toggle: { paddingVertical: 8 },
-  toggleText: { fontSize: 14, color: "#0f172a", fontWeight: "500" },
+  toggle: { minHeight: 44, justifyContent: "center" },
+  toggleText: { fontSize: 15, color: colors.foreground, fontWeight: "500" },
   primaryBtn: {
-    backgroundColor: "#0f766e",
-    padding: 14,
+    minHeight: 48,
+    justifyContent: "center",
+    backgroundColor: colors.primary,
+    paddingHorizontal: 16,
     borderRadius: 12,
     alignItems: "center",
   },
-  primaryBtnText: { color: "#ffffff", fontWeight: "700", fontSize: 15 },
+  primaryBtnText: { color: colors.white, fontWeight: "700", fontSize: 16 },
   card: {
-    backgroundColor: "#ffffff",
-    borderColor: "#e2e8f0",
+    backgroundColor: colors.card,
+    borderColor: colors.border,
     borderWidth: 1,
-    borderRadius: 12,
-    padding: 14,
+    borderRadius: 16,
+    padding: 16,
     gap: 6,
   },
-  cardTitle: { fontSize: 15, fontWeight: "700", color: "#0f172a" },
-  badge: { fontSize: 12, fontWeight: "600", color: "#0f766e", textTransform: "uppercase" },
-  reason: { fontSize: 12, color: "#475569" },
-  link: { fontSize: 13, color: "#0f766e", fontWeight: "600", marginTop: 4 },
+  cardTitle: { fontSize: 16, fontWeight: "700", color: colors.foreground },
+  badge: { fontSize: 12, fontWeight: "600", color: colors.primary, textTransform: "uppercase" },
+  reason: { fontSize: 14, color: colors.inkSoft },
+  linkBtn: { minHeight: 44, justifyContent: "center" },
+  link: { fontSize: 14, color: colors.primary, fontWeight: "600" },
 });

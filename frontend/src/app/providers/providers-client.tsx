@@ -444,31 +444,8 @@ export function ProvidersClient({
         </Callout>
       ) : null}
 
-      {/* Results */}
+      {/* Results + Map (list-first on mobile; 58% / 42% sticky map split on desktop) */}
       <div ref={resultsRef} className="scroll-mt-24 space-y-5">
-        <section className="surface-card overflow-hidden p-4" aria-label="Interactive provider map">
-          <LeafletMap
-            markers={mapMarkers}
-            userCoords={coords}
-            heightClassName="h-64 sm:h-72"
-          />
-          <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-            {mapMarkers.length > 0
-              ? `Showing ${mapMarkers.length} mapped facility pin${mapMarkers.length === 1 ? "" : "s"} via OpenStreetMap. `
-              : "Search a city or choose Use my location to plot nearby facilities. "}
-            Tiles &amp; data &copy;{" "}
-            <a
-              href="https://www.openstreetmap.org/copyright"
-              target="_blank"
-              rel="noreferrer"
-              className="underline underline-offset-2"
-            >
-              OpenStreetMap contributors
-            </a>
-            . Pins are illustrative — confirm exact addresses before visiting.
-          </p>
-        </section>
-
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div aria-live="polite" className="text-sm text-ink-soft">
             {loading && !meta ? (
@@ -525,70 +502,100 @@ export function ProvidersClient({
           </Callout>
         ) : null}
 
-        {loading && items.length === 0 && !error ? (
-          <div className="grid gap-4 md:grid-cols-2" aria-hidden="true">
-            {[0, 1, 2, 3].map((item) => (
-              <div key={item} className="surface-card space-y-3 p-6">
-                <Skeleton className="h-5 w-24" />
-                <Skeleton className="h-6 w-3/4" />
-                <Skeleton className="h-4 w-full" />
-                <Skeleton className="h-4 w-5/6" />
-                <Skeleton className="h-16 w-full" />
+        <div className="grid gap-6 lg:grid-cols-[1.38fr_1fr] lg:items-start">
+          <div className="min-w-0 space-y-5">
+            {loading && items.length === 0 && !error ? (
+              <div className="grid gap-4" aria-hidden="true">
+                {[0, 1, 2, 3].map((item) => (
+                  <div key={item} className="surface-card space-y-3 p-6">
+                    <Skeleton className="h-5 w-24" />
+                    <Skeleton className="h-6 w-3/4" />
+                    <Skeleton className="h-4 w-full" />
+                    <Skeleton className="h-4 w-5/6" />
+                    <Skeleton className="h-16 w-full" />
+                  </div>
+                ))}
               </div>
-            ))}
+            ) : null}
+
+            {!error && !loading && items.length === 0 && meta ? (
+              <EmptyState
+                icon={SearchX}
+                title="No matching facilities found"
+                description="OpenStreetMap may not have mapped facilities in this area. Try a wider radius, another nearby area, or a different provider type."
+                action={
+                  <Button variant="outline" onClick={resetAll}>
+                    <RotateCcw aria-hidden="true" />
+                    Clear all filters
+                  </Button>
+                }
+              />
+            ) : null}
+
+            {items.length > 0 ? (
+              <div
+                className={`grid gap-4 transition-opacity ${loading ? "opacity-60" : "opacity-100"}`}
+                aria-busy={loading || undefined}
+              >
+                {items.map((provider) => (
+                  <ProviderCard key={provider.id} provider={provider} />
+                ))}
+              </div>
+            ) : null}
+
+            {meta && meta.totalPages > 1 && !error ? (
+              <nav aria-label="Provider results pages" className="flex items-center justify-between gap-3 pt-1">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => goToPage(meta.page - 1)}
+                  disabled={meta.page <= 1 || loading}
+                >
+                  <ChevronLeft aria-hidden="true" />
+                  Previous
+                </Button>
+                <p className="text-sm text-muted-foreground" aria-live="polite">
+                  Page <strong className="font-semibold text-foreground">{meta.page}</strong> of {meta.totalPages}
+                </p>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={() => goToPage(meta.page + 1)}
+                  disabled={meta.page >= meta.totalPages || loading}
+                >
+                  Next
+                  <ChevronRight aria-hidden="true" />
+                </Button>
+              </nav>
+            ) : null}
           </div>
-        ) : null}
 
-        {!error && !loading && items.length === 0 && meta ? (
-          <EmptyState
-            icon={SearchX}
-            title="No matching facilities found"
-            description="OpenStreetMap may not have mapped facilities in this area. Try a wider radius, another nearby area, or a different provider type."
-            action={
-              <Button variant="outline" onClick={resetAll}>
-                <RotateCcw aria-hidden="true" />
-                Clear all filters
-              </Button>
-            }
-          />
-        ) : null}
-
-        {items.length > 0 ? (
-          <div
-            className={`grid gap-4 transition-opacity md:grid-cols-2 ${loading ? "opacity-60" : "opacity-100"}`}
-            aria-busy={loading || undefined}
+          <section
+            className="surface-card overflow-hidden p-4 lg:sticky lg:top-24"
+            aria-label="Interactive provider map"
           >
-            {items.map((provider) => (
-              <ProviderCard key={provider.id} provider={provider} />
-            ))}
-          </div>
-        ) : null}
-
-        {meta && meta.totalPages > 1 && !error ? (
-          <nav aria-label="Provider results pages" className="flex items-center justify-between gap-3 pt-1">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => goToPage(meta.page - 1)}
-              disabled={meta.page <= 1 || loading}
-            >
-              <ChevronLeft aria-hidden="true" />
-              Previous
-            </Button>
-            <p className="text-sm text-muted-foreground" aria-live="polite">
-              Page <strong className="font-semibold text-foreground">{meta.page}</strong> of {meta.totalPages}
+            <LeafletMap
+              markers={mapMarkers}
+              userCoords={coords}
+              heightClassName="h-64 sm:h-72 lg:h-[26rem]"
+            />
+            <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+              {mapMarkers.length > 0
+                ? `Showing ${mapMarkers.length} mapped facility pin${mapMarkers.length === 1 ? "" : "s"} via OpenStreetMap. `
+                : "Search a city or choose Use my location to plot nearby facilities. "}
+              Tiles &amp; data &copy;{" "}
+              <a
+                href="https://www.openstreetmap.org/copyright"
+                target="_blank"
+                rel="noreferrer"
+                className="underline underline-offset-2"
+              >
+                OpenStreetMap contributors
+              </a>
+              . Pins are illustrative — confirm exact addresses before visiting.
             </p>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => goToPage(meta.page + 1)}
-              disabled={meta.page >= meta.totalPages || loading}
-            >
-              Next
-              <ChevronRight aria-hidden="true" />
-            </Button>
-          </nav>
-        ) : null}
+          </section>
+        </div>
       </div>
     </div>
   );

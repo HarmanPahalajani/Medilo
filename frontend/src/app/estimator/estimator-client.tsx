@@ -258,18 +258,24 @@ export function EstimatorClient({
         </p>
       </Callout>
 
-      {/* Form */}
-      <form onSubmit={handleSubmit} className="surface-card space-y-5 p-5 sm:p-6" aria-label="Cost estimate inputs" noValidate>
-        {catalogError ? (
-          <Callout tone="warning" title="Could not load treatment and city lists">
-            <p>{catalogError}</p>
-            <Button variant="outline" size="sm" className="mt-1 self-start" onClick={reloadCatalog}>
-              Try again
-            </Button>
-          </Callout>
-        ) : null}
+      {/* 36% Form / 64% Results split on desktop; 0px overflow on mobile */}
+      <div className="grid gap-6 lg:grid-cols-[0.56fr_1fr] lg:items-start">
+        <form
+          onSubmit={handleSubmit}
+          className="surface-card min-w-0 space-y-5 p-5 sm:p-6 lg:sticky lg:top-24"
+          aria-label="Cost estimate inputs"
+          noValidate
+        >
+          {catalogError ? (
+            <Callout tone="warning" title="Could not load treatment and city lists">
+              <p>{catalogError}</p>
+              <Button variant="outline" size="sm" className="mt-1 self-start" onClick={reloadCatalog}>
+                Try again
+              </Button>
+            </Callout>
+          ) : null}
 
-        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <div className="grid gap-4">
           <Field
             label="Treatment or service"
             required
@@ -369,16 +375,18 @@ export function EstimatorClient({
           </p>
         ) : null}
 
-        <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <p className="text-xs leading-relaxed text-muted-foreground">
-            Covers {estimatorServices.length} verified core services across all supported cities.
-          </p>
-          <Button type="submit" loading={loading} className="shrink-0 sm:min-w-56">
-            {loading ? null : <Calculator aria-hidden="true" />}
-            Calculate indicative cost
-          </Button>
-        </div>
-      </form>
+          <div className="space-y-3">
+            <Button type="submit" loading={loading} className="w-full">
+              {loading ? null : <Calculator aria-hidden="true" />}
+              Calculate indicative cost
+            </Button>
+            <p className="text-xs leading-relaxed text-muted-foreground">
+              Covers {estimatorServices.length} verified core services across all supported cities.
+            </p>
+          </div>
+        </form>
+
+        <div className="min-w-0 space-y-6">
 
       {restrictIds.length > 0 ? (
         <Callout tone="info" title="Showing one provider from the directory">
@@ -423,6 +431,8 @@ export function EstimatorClient({
           onTryCity={tryCity}
         />
       ) : null}
+        </div>
+      </div>
     </div>
   );
 }

@@ -35,6 +35,7 @@ export const billAuditManualSchema = z.object({
   totalBilledInr: z.coerce.number().int().min(0).max(100_000_000),
   rawText: z.string().trim().max(25_000).optional(),
   consentToAnonymizedShare: z.boolean().default(false),
+  language: z.enum(["en", "hi"]).default("en"),
   items: z
     .array(
       z.object({

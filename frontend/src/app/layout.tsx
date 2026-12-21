@@ -13,6 +13,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { AuthProvider } from "@/lib/auth-context";
 import { LanguageProvider } from "@/lib/language-context";
+import { getServerLocale } from "@/lib/server-locale";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -53,18 +54,19 @@ export const viewport: Viewport = {
   initialScale: 1,
 };
 
-export default function RootLayout({ children }: { children: ReactNode }) {
+export default async function RootLayout({ children }: { children: ReactNode }) {
+  const initialLang = await getServerLocale();
   return (
-    <html lang="en">
+    <html lang={initialLang}>
       <body className="min-h-screen antialiased pb-20 lg:pb-0">
         <a
           href="#main-content"
           className="sr-only z-50 rounded-xl bg-primary px-4 py-3 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
         >
-          Skip to main content
+          {initialLang === "hi" ? "मुख्य सामग्री पर जाएं" : "Skip to main content"}
         </a>
 
-        <LanguageProvider>
+        <LanguageProvider initialLang={initialLang}>
           <AuthProvider>
             <PWASetup />
             <SiteHeader />

@@ -5,6 +5,7 @@ import { Medilo3DMoment } from "@/components/medilo-3d-moment";
 import { ButtonLink } from "@/components/ui/button";
 import { LoadingState, PageHeader } from "@/components/ui/primitives";
 import { firstParam } from "@/lib/format";
+import { getServerLocale } from "@/lib/server-locale";
 import { ProvidersClient, type ProviderFilters } from "./providers-client";
 
 export const metadata: Metadata = {
@@ -20,6 +21,8 @@ export default async function ProvidersPage({
   searchParams: Promise<SearchParams>;
 }) {
   const params = await searchParams;
+  const lang = await getServerLocale();
+  const hi = lang === "hi";
   const initial: ProviderFilters = {
     q: firstParam(params.q),
     city: firstParam(params.city),
@@ -31,21 +34,25 @@ export default async function ProvidersPage({
   return (
     <div className="page-shell space-y-7">
       <PageHeader
-        eyebrow="Provider discovery"
-        title="Find care that fits your needs"
-        description="Search hospitals, clinics, diagnostic centres and doctors from live OpenStreetMap data. Listings show source and freshness; confirm services, hours and details directly with each facility."
+        eyebrow={hi ? "अस्पताल और डॉक्टर खोज" : "Provider discovery"}
+        title={hi ? "अपनी जरूरत के अनुसार सही देखभाल खोजें" : "Find care that fits your needs"}
+        description={
+          hi
+            ? "लाइव OpenStreetMap डेटा से अस्पताल, क्लिनिक, डायग्नोस्टिक केंद्र और डॉक्टर खोजें। जाने से पहले सेवाएं, समय और शुल्क सीधे अस्पताल से जांचें।"
+            : "Search hospitals, clinics, diagnostic centres and doctors from live OpenStreetMap data. Listings show source and freshness; confirm services, hours and details directly with each facility."
+        }
         actions={
           <div className="flex items-center gap-3">
             <Medilo3DMoment variant="providers" />
             <ButtonLink href="/estimator" variant="outline">
               <Calculator aria-hidden="true" />
-              Compare treatment costs
+              {hi ? "इलाज खर्च की तुलना करें" : "Compare treatment costs"}
             </ButtonLink>
           </div>
         }
       />
 
-      <Suspense fallback={<LoadingState label="Preparing provider search…" />}>
+      <Suspense fallback={<LoadingState label={hi ? "अस्पताल खोज तैयार हो रही है…" : "Preparing provider search…"} />}>
         <ProvidersClient
           key={`${JSON.stringify(initial)}-${initialPage}`}
           initial={initial}

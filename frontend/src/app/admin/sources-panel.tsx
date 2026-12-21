@@ -11,6 +11,8 @@ import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/field"
 import { LoadingState } from "@/components/ui/primitives";
 import { api, errorMessage, fieldErrorMap } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { useLanguage } from "@/lib/language-context";
+import { localizeSourceType } from "@/lib/localize-data";
 import { invalidateCatalog } from "@/lib/use-catalog";
 import {
   AdminEditor,
@@ -27,6 +29,7 @@ function todayIso(): string {
 }
 
 export function SourcesPanel() {
+  const { L, lang } = useLanguage();
   const [items, setItems] = useState<AdminSource[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -65,8 +68,10 @@ export function SourcesPanel() {
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm leading-relaxed text-ink-soft">
-          Every indicative price points to a data source with a publisher, type and review date. Be
-          honest in the description about how reliable the source is.
+          {L(
+            "Every indicative price points to a data source with a publisher, type and review date. Be honest in the description about how reliable the source is.",
+            "हर अनुमानित दर एक डेटा स्रोत से जुड़ी होती है जिसमें प्रकाशक, प्रकार और समीक्षा तिथि होती है।",
+          )}
         </p>
         <Button
           className="shrink-0 self-start sm:self-auto"
@@ -76,7 +81,7 @@ export function SourcesPanel() {
           }}
         >
           <Plus aria-hidden="true" />
-          Add source
+          {L("Add source", "स्रोत जोड़ें")}
         </Button>
       </div>
 
@@ -97,27 +102,30 @@ export function SourcesPanel() {
 
       {error ? (
         <AdminErrorCallout
-          title="Could not load data sources"
+          title={L("Could not load data sources", "डेटा स्रोत लोड नहीं हो सके")}
           message={error}
           onRetry={() => setNonce((value) => value + 1)}
         />
       ) : loading && items.length === 0 ? (
-        <LoadingState label="Loading data sources…" />
+        <LoadingState label={L("Loading data sources…", "डेटा स्रोत लोड हो रहे हैं…")} />
       ) : items.length === 0 ? (
         <div className="surface-card px-6 py-10 text-center text-sm text-muted-foreground">
-          No data sources yet. Add one before creating price records.
+          {L(
+            "No data sources yet. Add one before creating price records.",
+            "अभी कोई डेटा स्रोत नहीं है। दर रिकॉर्ड बनाने से पहले एक जोड़ें।",
+          )}
         </div>
       ) : (
-        <TableRegion label="Data sources table">
+        <TableRegion label={L("Data sources table", "डेटा स्रोत तालिका")}>
           <table className="w-full min-w-[860px] border-collapse text-left text-sm">
             <thead className="bg-muted text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
-                <th scope="col" className="px-4 py-3 font-semibold">Source</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Type</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Description</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Source date</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Flags</th>
-                <th scope="col" className="px-4 py-3 text-right font-semibold">Actions</th>
+                <th scope="col" className="px-4 py-3 font-semibold">{L("Source", "स्रोत")}</th>
+                <th scope="col" className="px-4 py-3 font-semibold">{L("Type", "प्रकार")}</th>
+                <th scope="col" className="px-4 py-3 font-semibold">{L("Description", "विवरण")}</th>
+                <th scope="col" className="px-4 py-3 font-semibold">{L("Source date", "स्रोत तिथि")}</th>
+                <th scope="col" className="px-4 py-3 font-semibold">{L("Flags", "स्थिति")}</th>
+                <th scope="col" className="px-4 py-3 text-right font-semibold">{L("Actions", "कार्रवाई")}</th>
               </tr>
             </thead>
             <tbody className={`divide-y divide-border ${loading ? "opacity-60" : ""}`} aria-busy={loading || undefined}>
@@ -140,7 +148,7 @@ export function SourcesPanel() {
                   </td>
                   <td className="px-4 py-3">
                     <Badge size="sm" tone="teal">
-                      {SOURCE_TYPE_LABELS[source.type] ?? source.type}
+                      {localizeSourceType(source.type, lang) || SOURCE_TYPE_LABELS[source.type] || source.type}
                     </Badge>
                   </td>
                   <td className="max-w-80 px-4 py-3 text-xs leading-relaxed text-ink-soft">{source.description}</td>
@@ -148,11 +156,11 @@ export function SourcesPanel() {
                   <td className="px-4 py-3">
                     {source.isDemo ? (
                       <Badge size="sm" tone="amber">
-                        Demo source
+                        {L("Demo source", "डेमो स्रोत")}
                       </Badge>
                     ) : (
                       <Badge size="sm" tone="neutral">
-                        Non-demo
+                        {L("Non-demo", "वास्तविक स्रोत")}
                       </Badge>
                     )}
                   </td>
@@ -164,10 +172,10 @@ export function SourcesPanel() {
                         setEditor({ mode: "edit", source });
                         setNotice(null);
                       }}
-                      aria-label={`Edit ${source.name}`}
+                      aria-label={`${L("Edit", "संपादित करें")} ${source.name}`}
                     >
                       <Pencil aria-hidden="true" />
-                      Edit
+                      {L("Edit", "संपादित करें")}
                     </Button>
                   </td>
                 </tr>
@@ -191,6 +199,7 @@ function SourceForm({
   onSaved: (message: string) => void;
   onCancel: () => void;
 }) {
+  const { L, lang } = useLanguage();
   const [name, setName] = useState(source?.name ?? "");
   const [publisher, setPublisher] = useState(source?.publisher ?? "");
   const [url, setUrl] = useState(source?.url ?? "");
@@ -224,7 +233,11 @@ function SourceForm({
       } else if (source) {
         await api.patch<AdminSource>(`/admin/sources/${source.id}`, payload);
       }
-      onSaved(mode === "create" ? "Data source created." : "Data source updated.");
+      onSaved(
+        mode === "create"
+          ? L("Data source created.", "डेटा स्रोत जोड़ा गया।")
+          : L("Data source updated.", "डेटा स्रोत अपडेट किया गया।"),
+      );
     } catch (cause) {
       const fieldErrors = fieldErrorMap(cause);
       setErrors(fieldErrors);
@@ -238,30 +251,52 @@ function SourceForm({
 
   return (
     <AdminEditor
-      title={mode === "create" ? "Add data source" : `Edit ${source?.name ?? "source"}`}
+      title={
+        mode === "create"
+          ? L("Add data source", "डेटा स्रोत जोड़ें")
+          : `${L("Edit", "संपादित करें")} ${source?.name ?? L("source", "स्रोत")}`
+      }
       description={
         mode === "create"
-          ? "Describe where prices come from and how far they can be trusted. Leave the URL blank if there is no public link."
-          : "Leave the URL blank to keep the current link unchanged. Updating this date refreshes linked price records."
+          ? L(
+              "Describe where prices come from and how far they can be trusted. Leave the URL blank if there is no public link.",
+              "बताएं कि दरें कहाँ से आई हैं और उन पर कितना भरोसा किया जा सकता है।",
+            )
+          : L(
+              "Leave the URL blank to keep the current link unchanged. Updating this date refreshes linked price records.",
+              "मौजूदा लिंक रखने के लिए URL खाली छोड़ें। यह तिथि अपडेट करने से जुड़े दर रिकॉर्ड ताज़ा होते हैं।",
+            )
       }
       onClose={onCancel}
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {formError ? (
-          <Callout tone="error" title="Could not save the data source">
+          <Callout tone="error" title={L("Could not save the data source", "डेटा स्रोत सहेजा नहीं जा सका")}>
             <p>{formError}</p>
           </Callout>
         ) : null}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Name" required error={errors.name?.[0]}>
+          <Field label={L("Name", "नाम")} required error={errors.name?.[0]}>
             {(control) => (
-              <Input {...control} value={name} onChange={(event) => setName(event.target.value)} maxLength={120} placeholder="e.g. Demo city tariff sheet 2026" />
+              <Input
+                {...control}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                maxLength={120}
+                placeholder={L("e.g. Demo city tariff sheet 2026", "जैसे: डेमो शहर दर सूची 2026")}
+              />
             )}
           </Field>
-          <Field label="Publisher" required error={errors.publisher?.[0]}>
+          <Field label={L("Publisher", "प्रकाशक")} required error={errors.publisher?.[0]}>
             {(control) => (
-              <Input {...control} value={publisher} onChange={(event) => setPublisher(event.target.value)} maxLength={120} placeholder="e.g. Medilo demo team" />
+              <Input
+                {...control}
+                value={publisher}
+                onChange={(event) => setPublisher(event.target.value)}
+                maxLength={120}
+                placeholder={L("e.g. Medilo demo team", "जैसे: मेडिलो डेमो टीम")}
+              />
             )}
           </Field>
           <Field label="URL" optionalLabel error={errors.url?.[0]}>
@@ -269,24 +304,24 @@ function SourceForm({
               <Input {...control} type="url" value={url} onChange={(event) => setUrl(event.target.value)} maxLength={300} placeholder="https://example.invalid/tariff" />
             )}
           </Field>
-          <Field label="Source type" required error={errors.type?.[0]}>
+          <Field label={L("Source type", "स्रोत प्रकार")} required error={errors.type?.[0]}>
             {(control) => (
               <Select {...control} value={type} onChange={(event) => setType(event.target.value as SourceType)}>
                 {SOURCE_TYPES.map((option) => (
                   <option key={option} value={option}>
-                    {SOURCE_TYPE_LABELS[option]}
+                    {localizeSourceType(option, lang) || SOURCE_TYPE_LABELS[option]}
                   </option>
                 ))}
               </Select>
             )}
           </Field>
           <Field
-            label={isDemo ? "Demo data date" : "Last verified"}
+            label={isDemo ? L("Demo data date", "डेमो डेटा तिथि") : L("Last verified", "अंतिम सत्यापन")}
             error={errors.lastVerifiedAt?.[0]}
             hint={
               isDemo
-                ? "The date this synthetic dataset was last reviewed."
-                : "The date someone last checked that this source is still accurate."
+                ? L("The date this synthetic dataset was last reviewed.", "यह सिंथेटिक डेटासेट अंतिम बार कब देखा गया।")
+                : L("The date someone last checked that this source is still accurate.", "इस स्रोत की अंतिम जांच तिथि।")
             }
           >
             {(control) => (
@@ -303,10 +338,10 @@ function SourceForm({
             <Checkbox
               checked={isDemo}
               onChange={(event) => setIsDemo(event.target.checked)}
-              label="Synthetic demo source (not a real dataset)"
+              label={L("Synthetic demo source (not a real dataset)", "सिंथेटिक डेमो स्रोत (वास्तविक डेटासेट नहीं)")}
             />
           </div>
-          <Field label="Description" required error={errors.description?.[0]} className="sm:col-span-2">
+          <Field label={L("Description", "विवरण")} required error={errors.description?.[0]} className="sm:col-span-2">
             {(control) => (
               <Textarea
                 {...control}
@@ -314,7 +349,7 @@ function SourceForm({
                 onChange={(event) => setDescription(event.target.value)}
                 rows={3}
                 maxLength={800}
-                placeholder="What the source contains and its limitations."
+                placeholder={L("What the source contains and its limitations.", "इस स्रोत में क्या शामिल है और इसकी सीमाएँ।")}
               />
             )}
           </Field>
@@ -323,7 +358,7 @@ function SourceForm({
         <FormActions
           saving={saving}
           onCancel={onCancel}
-          submitLabel={mode === "create" ? "Create source" : "Save changes"}
+          submitLabel={mode === "create" ? L("Create source", "स्रोत बनाएं") : L("Save changes", "बदलाव सहेजें")}
           icon={mode === "create" ? Plus : undefined}
         />
       </form>

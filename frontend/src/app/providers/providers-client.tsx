@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import type { PaginationMeta, ProviderSummary } from "@medilo/shared";
-import { PROVIDER_TYPE_LABELS, PROVIDER_TYPES } from "@medilo/shared";
+import { PROVIDER_TYPES } from "@medilo/shared";
 import { LeafletMap, type MapMarkerItem } from "@/components/leaflet-map";
 import { ProviderCard } from "@/components/provider-card";
 import { Badge } from "@/components/ui/badge";
@@ -23,6 +23,8 @@ import { Field, Input, Select } from "@/components/ui/field";
 import { EmptyState, Skeleton } from "@/components/ui/primitives";
 import { api, buildQuery, errorMessage, isAbortError } from "@/lib/api";
 import { formatDateTime } from "@/lib/format";
+import { useLanguage } from "@/lib/language-context";
+import { localizeCity, localizeProviderType } from "@/lib/localize-data";
 
 export interface ProviderFilters {
   q: string;
@@ -50,6 +52,8 @@ export function ProvidersClient({
   initial: ProviderFilters;
   initialPage: number;
 }) {
+  const { lang } = useLanguage();
+  const hi = lang === "hi";
   const [draft, setDraft] = useState<ProviderFilters>(initial);
   const [applied, setApplied] = useState<ProviderFilters>(initial);
   const [page, setPage] = useState(initialPage);
@@ -61,9 +65,6 @@ export function ProvidersClient({
   const [formError, setFormError] = useState<string | null>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
 
-  // Coordinates are intentionally kept out of the URL: a precise location can
-  // identify a person, so it stays in this browser tab and is sent only to the
-  // distance filter for this request.
   const [coords, setCoords] = useState<{ lat: number; lng: number } | null>(null);
   const [radiusKm, setRadiusKm] = useState("10");
   const [geoStatus, setGeoStatus] = useState<GeoStatus>("idle");
@@ -115,7 +116,6 @@ export function ProvidersClient({
     return () => controller.abort();
   }, [applied, page, coords, radiusKm, reloadNonce]);
 
-  // Keep shareable filters in the URL (never location coordinates).
   useEffect(() => {
     if (skipUrlSync.current) {
       skipUrlSync.current = false;
@@ -139,7 +139,11 @@ export function ProvidersClient({
     event.preventDefault();
     setFormError(null);
     if (!draft.city.trim() && !coords) {
-      setFormError("Enter a city or area, or choose Use my location.");
+      setFormError(
+        hi
+          ? "शहर या क्षेत्र लिखें, या 'मेरी लोकेशन' चुनें।"
+          : "Enter a city or area, or choose Use my location.",
+      );
       return;
     }
     const next: ProviderFilters = {
@@ -179,7 +183,11 @@ export function ProvidersClient({
   const requestLocation = () => {
     if (typeof navigator === "undefined" || !navigator.geolocation) {
       setGeoStatus("error");
-      setGeoError("This browser does not support location access. You can still filter by city.");
+      setGeoError(
+        hi
+          ? "यह ब्राउज़र लोकेशन सुविधा का समर्थन नहीं करता। आप शहर के नाम से खोज सकते हैं।"
+          : "This browser does not support location access. You can still filter by city.",
+      );
       return;
     }
     setGeoStatus("locating");
@@ -197,11 +205,23 @@ export function ProvidersClient({
       (geo) => {
         setGeoStatus("error");
         if (geo.code === geo.PERMISSION_DENIED) {
-          setGeoError("Location permission was denied. You can still search by city.");
+          setGeoError(
+            hi
+              ? "लोकेशन की अनुमति नहीं मिली। आप शहर के नाम से खोज सकते हैं।"
+              : "Location permission was denied. You can still search by city.",
+          );
         } else if (geo.code === geo.TIMEOUT) {
-          setGeoError("Finding your location took too long. Try again or search by city.");
+          setGeoError(
+            hi
+              ? "लोकेशन मिलने में अधिक समय लगा। पुनः प्रयास करें या शहर चुनें।"
+              : "Finding your location took too long. Try again or search by city.",
+          );
         } else {
-          setGeoError("Your location is not available right now. Try again or search by city.");
+          setGeoError(
+            hi
+              ? "आपकी लोकेशन अभी उपलब्ध नहीं है। पुनः प्रयास करें या शहर चुनें।"
+              : "Your location is not available right now. Try again or search by city.",
+          );
         }
       },
       { enableHighAccuracy: false, timeout: 10_000, maximumAge: 300_000 },
@@ -216,10 +236,10 @@ export function ProvidersClient({
   const activeChips = useMemo(() => {
     const chips: string[] = [];
     if (applied.q) chips.push(`“${applied.q}”`);
-    if (applied.city) chips.push(applied.city);
-    if (applied.type) chips.push(PROVIDER_TYPE_LABELS[applied.type as keyof typeof PROVIDER_TYPE_LABELS] ?? applied.type);
+    if (applied.city) chips.push(localizeCity(applied.city, lang));
+    if (applied.type) chips.push(localizeProviderType(applied.type, lang));
     return chips;
-  }, [applied]);
+  }, [applied, lang]);
 
   const hasAnyFilter =
     activeChips.length > 0 || coords !== null || applied.sort !== "relevance";
@@ -231,12 +251,14 @@ export function ProvidersClient({
         id: provider.id,
         slug: provider.slug,
         name: provider.name,
-        subtitle: PROVIDER_TYPE_LABELS[provider.type] ?? provider.type,
-        address: [provider.addressLine, provider.city].filter(Boolean).join(", ") || undefined,
+        subtitle: localizeProviderType(provider.type, lang),
+        address:
+          [provider.addressLine, localizeCity(provider.city, lang)].filter(Boolean).join(", ") ||
+          undefined,
         latitude: provider.latitude,
         longitude: provider.longitude,
       })),
-    [items],
+    [items, lang],
   );
 
   return (
@@ -252,7 +274,7 @@ export function ProvidersClient({
         >
           <span className="inline-flex items-center gap-2">
             <SlidersHorizontal aria-hidden="true" />
-            Filters
+            {hi ? "फ़िल्टर" : "Filters"}
             {filterCount > 0 ? (
               <Badge tone="teal" size="sm">
                 {filterCount}
@@ -260,7 +282,7 @@ export function ProvidersClient({
             ) : null}
           </span>
           <span className="text-xs font-normal text-muted-foreground">
-            {filtersOpen ? "Hide" : "Show"}
+            {filtersOpen ? (hi ? "छिपाएं" : "Hide") : hi ? "दिखाएं" : "Show"}
           </span>
         </Button>
 
@@ -268,49 +290,59 @@ export function ProvidersClient({
           id="provider-filters"
           onSubmit={handleApply}
           className={`surface-card space-y-4 p-5 ${filtersOpen ? "block" : "hidden lg:block"}`}
-          aria-label="Filter providers"
+          aria-label={hi ? "अस्पताल फ़िल्टर करें" : "Filter providers"}
         >
           <div className="flex items-center justify-between gap-2">
-            <h2 className="font-sans text-base font-semibold">Refine results</h2>
-            <Button variant="ghost" size="sm" onClick={resetAll} disabled={!hasAnyFilter && draft === EMPTY_FILTERS}>
+            <h2 className="font-sans text-base font-semibold">
+              {hi ? "परिणाम सीमित करें" : "Refine results"}
+            </h2>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={resetAll}
+              disabled={!hasAnyFilter && draft === EMPTY_FILTERS}
+            >
               <RotateCcw aria-hidden="true" />
-              Reset
+              {hi ? "रीसेट" : "Reset"}
             </Button>
           </div>
 
-          <Field label="Search">
+          <Field label={hi ? "खोजें" : "Search"}>
             {(control) => (
               <Input
                 {...control}
                 type="search"
                 value={draft.q}
                 onChange={(event) => update("q", event.target.value)}
-                placeholder="Provider name or area"
+                placeholder={hi ? "अस्पताल का नाम या क्षेत्र" : "Provider name or area"}
                 maxLength={80}
               />
             )}
           </Field>
 
-          <Field label="City or area" hint="Search is limited to the selected area in India.">
+          <Field
+            label={hi ? "शहर या क्षेत्र" : "City or area"}
+            hint={hi ? "खोज भारत के चुने हुए क्षेत्र तक सीमित है।" : "Search is limited to the selected area in India."}
+          >
             {(control) => (
               <Input
                 {...control}
                 type="text"
                 value={draft.city}
                 onChange={(event) => update("city", event.target.value)}
-                placeholder="e.g. Jaipur, Rajasthan"
+                placeholder={hi ? "जैसे जयपुर, राजस्थान" : "e.g. Jaipur, Rajasthan"}
                 maxLength={100}
               />
             )}
           </Field>
 
-          <Field label="Provider type">
+          <Field label={hi ? "संस्थान का प्रकार" : "Provider type"}>
             {(control) => (
               <Select {...control} value={draft.type} onChange={(event) => update("type", event.target.value)}>
-                <option value="">Any listed type</option>
+                <option value="">{hi ? "कोई भी प्रकार" : "Any listed type"}</option>
                 {PROVIDER_TYPES.map((type) => (
                   <option key={type} value={type}>
-                    {PROVIDER_TYPE_LABELS[type]}
+                    {localizeProviderType(type, lang)}
                   </option>
                 ))}
               </Select>
@@ -319,7 +351,7 @@ export function ProvidersClient({
 
           <div className="space-y-2 rounded-xl border border-border bg-muted/60 p-3.5">
             <div className="flex items-center justify-between gap-2">
-              <p className="text-sm font-medium text-foreground">Search radius</p>
+              <p className="text-sm font-medium text-foreground">{hi ? "खोज का दायरा" : "Search radius"}</p>
               {coords ? (
                 <button
                   type="button"
@@ -327,11 +359,11 @@ export function ProvidersClient({
                   className="inline-flex items-center gap-1 rounded-sm text-xs font-semibold text-primary underline-offset-2 hover:underline"
                 >
                   <X className="size-3.5" aria-hidden="true" />
-                  Remove
+                  {hi ? "हटाएं" : "Remove"}
                 </button>
               ) : null}
             </div>
-            <Field label="Within">
+            <Field label={hi ? "दूरी सीमा" : "Within"}>
               {(control) => (
                 <Select
                   {...control}
@@ -343,7 +375,9 @@ export function ProvidersClient({
                 >
                   {RADIUS_OPTIONS.map((option) => (
                     <option key={option} value={option}>
-                      {option} km {coords ? "of my location" : "of the searched area"}
+                      {hi
+                        ? `${option} कि.मी. (${coords ? "मेरी लोकेशन से" : "खोजे गए क्षेत्र से"})`
+                        : `${option} km ${coords ? "of my location" : "of the searched area"}`}
                     </option>
                   ))}
                 </Select>
@@ -351,8 +385,9 @@ export function ProvidersClient({
             </Field>
             {coords ? (
               <p className="text-xs leading-relaxed text-muted-foreground">
-                Exact coordinates are sent to OpenStreetMap for this search and are not saved to your
-                account or browser URL.
+                {hi
+                  ? "सटीक निर्देशांक केवल इस खोज के लिए OpenStreetMap को भेजे जाते हैं और सहेजे नहीं जाते।"
+                  : "Exact coordinates are sent to OpenStreetMap for this search and are not saved to your account or browser URL."}
               </p>
             ) : (
               <>
@@ -364,11 +399,18 @@ export function ProvidersClient({
                   loading={geoStatus === "locating"}
                 >
                   {geoStatus === "locating" ? null : <LocateFixed aria-hidden="true" />}
-                  {geoStatus === "locating" ? "Finding you…" : "Use my location"}
+                  {geoStatus === "locating"
+                    ? hi
+                      ? "लोकेशन ढूंढ रहे हैं…"
+                      : "Finding you…"
+                    : hi
+                      ? "मेरी लोकेशन उपयोग करें"
+                      : "Use my location"}
                 </Button>
                 <p className="text-xs leading-relaxed text-muted-foreground">
-                  Optional. Your browser will ask permission before sending your approximate location
-                  to OpenStreetMap.
+                  {hi
+                    ? "वैकल्पिक। आपका ब्राउज़र OpenStreetMap को अनुमानित लोकेशन भेजने से पहले अनुमति मांगेगा।"
+                    : "Optional. Your browser will ask permission before sending your approximate location to OpenStreetMap."}
                 </p>
               </>
             )}
@@ -380,14 +422,20 @@ export function ProvidersClient({
           </div>
 
           <Field
-            label="Sort by"
-            hint={draft.sort === "distance" && coords ? "Closest providers first." : undefined}
+            label={hi ? "क्रमबद्ध करें" : "Sort by"}
+            hint={
+              draft.sort === "distance" && coords
+                ? hi
+                  ? "नजदीकी अस्पताल सबसे पहले।"
+                  : "Closest providers first."
+                : undefined
+            }
           >
             {(control) => (
               <Select {...control} value={draft.sort} onChange={(event) => update("sort", event.target.value)}>
-                <option value="relevance">OpenStreetMap order</option>
-                <option value="name">Name (A–Z)</option>
-                <option value="distance">Distance</option>
+                <option value="relevance">{hi ? "OpenStreetMap क्रम" : "OpenStreetMap order"}</option>
+                <option value="name">{hi ? "नाम (A–Z)" : "Name (A–Z)"}</option>
+                <option value="distance">{hi ? "दूरी" : "Distance"}</option>
               </Select>
             )}
           </Field>
@@ -400,7 +448,7 @@ export function ProvidersClient({
 
           <Button type="submit" className="w-full">
             <Search aria-hidden="true" />
-            Search live listings
+            {hi ? "लाइव सूचियां खोजें" : "Search live listings"}
           </Button>
         </form>
       </div>
@@ -410,19 +458,30 @@ export function ProvidersClient({
           tone={meta.source.status === "live" ? "info" : "warning"}
           title={
             meta.source.status === "live"
-              ? `Live source: ${meta.source.name}`
-              : `Cached source data: ${meta.source.name}`
+              ? hi
+                ? `लाइव स्रोत: ${meta.source.name}`
+                : `Live source: ${meta.source.name}`
+              : hi
+                ? `सहेजा गया स्रोत डेटा: ${meta.source.name}`
+                : `Cached source data: ${meta.source.name}`
           }
         >
           <p>
             {meta.source.status === "live"
-              ? "Search completed against OpenStreetMap."
-              : "The live source could not be reached; these saved OpenStreetMap listings may be out of date."}{" "}
-            Last checked {formatDateTime(meta.source.lastFetchedAt)} for {meta.source.location}.
+              ? hi
+                ? "OpenStreetMap से खोज पूरी हुई।"
+                : "Search completed against OpenStreetMap."
+              : hi
+                ? "लाइव स्रोत उपलब्ध नहीं था; ये सहेजी गई OpenStreetMap सूचियां पुरानी हो सकती हैं।"
+                : "The live source could not be reached; these saved OpenStreetMap listings may be out of date."}{" "}
+            {hi
+              ? `अंतिम जांच: ${formatDateTime(meta.source.lastFetchedAt)} (${meta.source.location})।`
+              : `Last checked ${formatDateTime(meta.source.lastFetchedAt)} for ${meta.source.location}.`}
           </p>
           <p className="mt-1">
-            Listings are community-mapped, may be incomplete, and are not clinical verification,
-            opening availability, or a price quote.{" "}
+            {hi
+              ? "सूचियाँ समुदाय द्वारा मैप की गई हैं और अधूरी हो सकती हैं। यह क्लिनिकल सत्यापन या शुल्क कोटेशन नहीं है। "
+              : "Listings are community-mapped, may be incomplete, and are not clinical verification, opening availability, or a price quote. "}
             <a
               href={meta.source.url}
               target="_blank"
@@ -436,29 +495,40 @@ export function ProvidersClient({
       ) : null}
 
       {!loading && !error && !meta ? (
-        <Callout tone="info" title="Choose where to search">
+        <Callout tone="info" title={hi ? "कहां खोजना है, चुनें" : "Choose where to search"}>
           <p>
-            Enter a city or area, or choose <strong>Use my location</strong>. Searches are sent to
-            OpenStreetMap only after you submit.
+            {hi ? (
+              <>
+                शहर या क्षेत्र का नाम लिखें, या <strong>मेरी लोकेशन उपयोग करें</strong> चुनें।
+              </>
+            ) : (
+              <>
+                Enter a city or area, or choose <strong>Use my location</strong>. Searches are sent to
+                OpenStreetMap only after you submit.
+              </>
+            )}
           </p>
         </Callout>
       ) : null}
 
-      {/* Results + Map (list-first on mobile; 58% / 42% sticky map split on desktop) */}
+      {/* Results + Map */}
       <div ref={resultsRef} className="scroll-mt-24 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div aria-live="polite" className="text-sm text-ink-soft">
             {loading && !meta ? (
-              "Searching…"
+              hi ? "खोज रहे हैं…" : "Searching…"
             ) : meta ? (
               <>
-                <strong className="font-semibold text-foreground">{meta.total}</strong> provider
-                {meta.total === 1 ? "" : "s"} found
+                <strong className="font-semibold text-foreground">{meta.total}</strong>{" "}
+                {hi
+                  ? "परिणाम मिले"
+                  : `provider${meta.total === 1 ? "" : "s"} found`}
                 {meta.total > 0 ? (
                   <span className="text-muted-foreground">
                     {" "}
-                    · showing {(meta.page - 1) * meta.pageSize + 1}–
-                    {Math.min(meta.page * meta.pageSize, meta.total)}
+                    {hi
+                      ? `· ${(meta.page - 1) * meta.pageSize + 1}–${Math.min(meta.page * meta.pageSize, meta.total)} दिखा रहे हैं`
+                      : `· showing ${(meta.page - 1) * meta.pageSize + 1}–${Math.min(meta.page * meta.pageSize, meta.total)}`}
                   </span>
                 ) : null}
               </>
@@ -467,7 +537,7 @@ export function ProvidersClient({
           {hasAnyFilter ? (
             <Button variant="ghost" size="sm" onClick={resetAll}>
               <RotateCcw aria-hidden="true" />
-              Clear all
+              {hi ? "सभी हटाएं" : "Clear all"}
             </Button>
           ) : null}
         </div>
@@ -482,14 +552,14 @@ export function ProvidersClient({
             {coords ? (
               <Badge tone="blue">
                 <MapPin aria-hidden="true" />
-                Within {radiusKm} km of your location
+                {hi ? `आपकी लोकेशन से ${radiusKm} कि.मी. के भीतर` : `Within ${radiusKm} km of your location`}
               </Badge>
             ) : null}
           </div>
         ) : null}
 
         {error ? (
-          <Callout tone="error" title="Could not load providers">
+          <Callout tone="error" title={hi ? "अस्पताल लोड नहीं हो सके" : "Could not load providers"}>
             <p>{error}</p>
             <Button
               variant="outline"
@@ -497,7 +567,7 @@ export function ProvidersClient({
               className="mt-1 self-start"
               onClick={() => setReloadNonce((value) => value + 1)}
             >
-              Try again
+              {hi ? "पुनः प्रयास करें" : "Try again"}
             </Button>
           </Callout>
         ) : null}
@@ -521,12 +591,16 @@ export function ProvidersClient({
             {!error && !loading && items.length === 0 && meta ? (
               <EmptyState
                 icon={SearchX}
-                title="No matching facilities found"
-                description="OpenStreetMap may not have mapped facilities in this area. Try a wider radius, another nearby area, or a different provider type."
+                title={hi ? "कोई मिलान करने वाला अस्पताल नहीं मिला" : "No matching facilities found"}
+                description={
+                  hi
+                    ? "इस क्षेत्र में OpenStreetMap पर अधिक सुविधाएं दर्ज नहीं हैं। बड़ा दायरा, दूसरा नजदीकी शहर या अलग प्रकार चुनकर देखें।"
+                    : "OpenStreetMap may not have mapped facilities in this area. Try a wider radius, another nearby area, or a different provider type."
+                }
                 action={
                   <Button variant="outline" onClick={resetAll}>
                     <RotateCcw aria-hidden="true" />
-                    Clear all filters
+                    {hi ? "सभी फ़िल्टर हटाएं" : "Clear all filters"}
                   </Button>
                 }
               />
@@ -544,7 +618,10 @@ export function ProvidersClient({
             ) : null}
 
             {meta && meta.totalPages > 1 && !error ? (
-              <nav aria-label="Provider results pages" className="flex items-center justify-between gap-3 pt-1">
+              <nav
+                aria-label={hi ? "खोज परिणाम पृष्ठ" : "Provider results pages"}
+                className="flex items-center justify-between gap-3 pt-1"
+              >
                 <Button
                   variant="outline"
                   size="sm"
@@ -552,10 +629,18 @@ export function ProvidersClient({
                   disabled={meta.page <= 1 || loading}
                 >
                   <ChevronLeft aria-hidden="true" />
-                  Previous
+                  {hi ? "पिछला" : "Previous"}
                 </Button>
                 <p className="text-sm text-muted-foreground" aria-live="polite">
-                  Page <strong className="font-semibold text-foreground">{meta.page}</strong> of {meta.totalPages}
+                  {hi ? (
+                    <>
+                      पृष्ठ <strong className="font-semibold text-foreground">{meta.page}</strong> / {meta.totalPages}
+                    </>
+                  ) : (
+                    <>
+                      Page <strong className="font-semibold text-foreground">{meta.page}</strong> of {meta.totalPages}
+                    </>
+                  )}
                 </p>
                 <Button
                   variant="outline"
@@ -563,7 +648,7 @@ export function ProvidersClient({
                   onClick={() => goToPage(meta.page + 1)}
                   disabled={meta.page >= meta.totalPages || loading}
                 >
-                  Next
+                  {hi ? "अगला" : "Next"}
                   <ChevronRight aria-hidden="true" />
                 </Button>
               </nav>
@@ -572,7 +657,7 @@ export function ProvidersClient({
 
           <section
             className="surface-card overflow-hidden p-4 lg:sticky lg:top-24"
-            aria-label="Interactive provider map"
+            aria-label={hi ? "इंटरैक्टिव अस्पताल मैप" : "Interactive provider map"}
           >
             <LeafletMap
               markers={mapMarkers}
@@ -581,18 +666,24 @@ export function ProvidersClient({
             />
             <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
               {mapMarkers.length > 0
-                ? `Showing ${mapMarkers.length} mapped facility pin${mapMarkers.length === 1 ? "" : "s"} via OpenStreetMap. `
-                : "Search a city or choose Use my location to plot nearby facilities. "}
-              Tiles &amp; data &copy;{" "}
+                ? hi
+                  ? `OpenStreetMap पर ${mapMarkers.length} अस्पताल पिन दिख रहे हैं। `
+                  : `Showing ${mapMarkers.length} mapped facility pin${mapMarkers.length === 1 ? "" : "s"} via OpenStreetMap. `
+                : hi
+                  ? "पास के अस्पताल देखने के लिए शहर चुनें या मेरी लोकेशन उपयोग करें। "
+                  : "Search a city or choose Use my location to plot nearby facilities. "}
+              {hi ? "मैप डेटा © " : "Tiles & data © "}
               <a
                 href="https://www.openstreetmap.org/copyright"
                 target="_blank"
                 rel="noreferrer"
                 className="underline underline-offset-2"
               >
-                OpenStreetMap contributors
+                {hi ? "OpenStreetMap योगदानकर्ता" : "OpenStreetMap contributors"}
               </a>
-              . Pins are illustrative — confirm exact addresses before visiting.
+              {hi
+                ? "। जाने से पहले सटीक पते की पुष्टि कर लें।"
+                : ". Pins are illustrative — confirm exact addresses before visiting."}
             </p>
           </section>
         </div>

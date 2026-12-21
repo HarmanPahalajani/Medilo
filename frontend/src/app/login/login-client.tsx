@@ -16,7 +16,7 @@ import { useLanguage } from "@/lib/language-context";
 export function LoginClient({ next }: { next: string | null }) {
   const router = useRouter();
   const { user, loading, login, loginWithFirebase, logout } = useAuth();
-  const { t } = useLanguage();
+  const { t, L } = useLanguage();
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -32,8 +32,8 @@ export function LoginClient({ next }: { next: string | null }) {
     event.preventDefault();
     setFormError(null);
     const nextErrors: Record<string, string[]> = {};
-    if (!email.trim()) nextErrors.email = ["Enter your email address."];
-    if (!password) nextErrors.password = ["Enter your password."];
+    if (!email.trim()) nextErrors.email = [L("Enter your email address.", "अपना ईमेल पता दर्ज करें।")];
+    if (!password) nextErrors.password = [L("Enter your password.", "अपना पासवर्ड दर्ज करें।")];
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
@@ -89,13 +89,15 @@ export function LoginClient({ next }: { next: string | null }) {
           <div className="flex items-center gap-2.5">
             <img src="/medilo-mark.svg" alt="Medilo" width={36} height={36} className="size-9 rounded-xl" />
             <div>
-              <p className="text-sm font-semibold text-primary">Private care space</p>
+              <p className="text-sm font-semibold text-primary">{L("Private care space", "निजी स्वास्थ्य स्थान")}</p>
               <h1 className="text-2xl font-bold sm:text-3xl">{t("auth.signIn")}</h1>
             </div>
           </div>
           <p className="mt-3 text-pretty text-base leading-relaxed text-ink-soft">
-            Sign in to save hospitals, keep your care plan, and check bills later. Your session uses
-            a secure HttpOnly cookie on web (and encrypted SecureStore on Android).
+            {L(
+              "Sign in to save hospitals, keep your care plan, and check bills later. Your session uses a secure HttpOnly cookie on web (and encrypted SecureStore on Android).",
+              "अस्पताल सेव करने, अपनी केयर प्लान रखने और बाद में बिल जांचने के लिए लॉग इन करें। वेब पर आपका सत्र सुरक्षित HttpOnly कुकी (और एंड्रॉइड पर एन्क्रिप्टेड SecureStore) का उपयोग करता है।",
+            )}
           </p>
 
           {loading ? (
@@ -105,27 +107,39 @@ export function LoginClient({ next }: { next: string | null }) {
             </div>
           ) : user ? (
             <div className="mt-6 space-y-4">
-              <Callout tone="success" title={`You are signed in as ${user.fullName}`} role="status">
+              <Callout
+                tone="success"
+                title={L(`You are signed in as ${user.fullName}`, `आप ${user.fullName} के रूप में लॉग इन हैं`)}
+                role="status"
+              >
                 <p className="break-all">{user.email}</p>
                 <p>
                   {user.role === "admin"
-                    ? "Your account has administrator access to source-backed directory management."
-                    : "Your account can view and manage its own private care plan."}
+                    ? L(
+                        "Your account has administrator access to source-backed directory management.",
+                        "आपके खाते को निर्देशिका प्रबंधन के लिए व्यवस्थापक अधिकार प्राप्त हैं।",
+                      )
+                    : L(
+                        "Your account can view and manage its own private care plan.",
+                        "आपका खाता अपनी निजी केयर प्लान देख और संभाल सकता है।",
+                      )}
                 </p>
               </Callout>
               <div className="flex flex-wrap gap-2">
                 <ButtonLink href={next ?? (user.role === "admin" ? "/admin" : "/care-plan")}>
-                  {user.role === "admin" ? "Go to admin" : "Go to my care plan"}
+                  {user.role === "admin"
+                    ? L("Go to admin", "एडमिन पैनल पर जाएं")
+                    : L("Go to my care plan", "मेरी केयर प्लान देखें")}
                 </ButtonLink>
                 <Button variant="outline" onClick={handleSignOut} loading={signingOut}>
-                  Sign in with another account
+                  {L("Sign in with another account", "दूसरे खाते से लॉग इन करें")}
                 </Button>
               </div>
             </div>
           ) : (
             <div className="mt-6 space-y-5">
               {formError ? (
-                <Callout tone="error" title="Could not sign in">
+                <Callout tone="error" title={L("Could not sign in", "लॉग इन नहीं हो सका")}>
                   <p>{formError}</p>
                 </Callout>
               ) : null}
@@ -155,7 +169,7 @@ export function LoginClient({ next }: { next: string | null }) {
 
               <div className="relative flex items-center py-1 text-xs uppercase tracking-wider text-muted-foreground">
                 <span className="flex-1 border-t border-border" />
-                <span className="px-3">or email &amp; password</span>
+                <span className="px-3">{L("or email & password", "या ईमेल और पासवर्ड")}</span>
                 <span className="flex-1 border-t border-border" />
               </div>
 
@@ -183,7 +197,7 @@ export function LoginClient({ next }: { next: string | null }) {
                       autoComplete="current-password"
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}
-                      placeholder="Your password"
+                      placeholder={L("Your password", "आपका पासवर्ड")}
                       maxLength={72}
                     />
                   )}
@@ -195,7 +209,7 @@ export function LoginClient({ next }: { next: string | null }) {
                 </Button>
 
                 <p className="text-center text-sm text-ink-soft">
-                  New to Medilo?{" "}
+                  {L("New to Medilo?", "Medilo पर नए हैं?")}{" "}
                   <Link
                     href={registerHref}
                     className="rounded-sm font-semibold text-primary underline underline-offset-4 hover:text-primary-hover"
@@ -208,23 +222,27 @@ export function LoginClient({ next }: { next: string | null }) {
           )}
         </div>
 
-        <aside className="space-y-4" aria-label="Account and privacy">
-          <Callout tone="info" title="How your session works" role="note">
+        <aside className="space-y-4" aria-label={L("Account and privacy", "खाता और गोपनीयता")}>
+          <Callout tone="info" title={L("How your session works", "आपका सत्र कैसे काम करता है")} role="note">
             <p>
-              Signing in sets a secure, HTTP-only cookie that this site&apos;s scripts cannot read. Sign out on
-              a shared device when you finish.
+              {L(
+                "Signing in sets a secure, HTTP-only cookie that this site's scripts cannot read. Sign out on a shared device when you finish.",
+                "लॉग इन करने से एक सुरक्षित HTTP-only कुकी सेट होती है जिसे वेबसाइट की स्क्रिप्ट पढ़ नहीं सकती। साझा डिवाइस पर काम पूरा होने के बाद लॉग आउट करें।",
+              )}
             </p>
             <Link
               href="/privacy"
               className="rounded-sm text-sm font-semibold text-primary underline underline-offset-4 hover:text-primary-hover"
             >
-              Privacy, consent &amp; data
+              {L("Privacy, consent & data", "गोपनीयता, सहमति और डेटा")}
             </Link>
           </Callout>
-          <Callout tone="warning" title="Demo patient quick-fill" role="note">
+          <Callout tone="warning" title={L("Demo patient quick-fill", "डेमो मरीज़ त्वरित लॉग इन")} role="note">
             <p>
-              Use <strong>{t("auth.demoPatientButton")}</strong> to try the synthetic cataract care journey
-              without creating a new account. Never enter real medical records.
+              {L(
+                `Use "${t("auth.demoPatientButton")}" to try the synthetic cataract care journey without creating a new account. Never enter real medical records.`,
+                `नया खाता बनाए बिना डेमो मोतियाबिंद केयर जर्नी देखने के लिए "${t("auth.demoPatientButton")}" का उपयोग करें। कभी भी वास्तविक मेडिकल रिकॉर्ड दर्ज न करें।`,
+              )}
             </p>
           </Callout>
         </aside>

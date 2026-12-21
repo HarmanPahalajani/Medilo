@@ -145,16 +145,23 @@ export async function summarizeMedicalReport(
     .filter((l) => l.length > 4)
     .slice(0, 6);
 
+  const hi = input.language === "hi";
   const keyFindings =
     lines.length > 0
       ? lines.map((l) => (l.length > 140 ? `${l.slice(0, 137)}...` : l))
-      : ["Report text recorded for clinician review."];
+      : [hi ? "डॉक्टर की समीक्षा के लिए रिपोर्ट पाठ दर्ज किया गया।" : "Report text recorded for clinician review."];
 
-  const questionsForDoctor = [
-    "Which values in this report are outside the lab's reference range for my age?",
-    "Do any findings require repeat testing, medicine changes, or specialist follow-up?",
-    "What symptoms should prompt an earlier review before the next scheduled visit?",
-  ];
+  const questionsForDoctor = hi
+    ? [
+        "इस रिपोर्ट में कौन-से मान मेरी उम्र के अनुसार सामान्य सीमा से बाहर हैं?",
+        "क्या किसी निष्कर्ष के लिए दोबारा जांच, दवा में बदलाव या विशेषज्ञ सलाह की जरूरत है?",
+        "अगली तय विज़िट से पहले किन लक्षणों के दिखने पर तुरंत डॉक्टर से मिलना चाहिए?",
+      ]
+    : [
+        "Which values in this report are outside the lab's reference range for my age?",
+        "Do any findings require repeat testing, medicine changes, or specialist follow-up?",
+        "What symptoms should prompt an earlier review before the next scheduled visit?",
+      ];
 
   const plainSummaryEn = redFlagsDetected
     ? `Red-flag terms were detected in this ${input.reportType.replace("_", " ")}. Please seek prompt medical review (call 112/108 if acute symptoms are present). Key lines extracted: ${keyFindings.length}.`

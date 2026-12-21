@@ -5,6 +5,7 @@ import L from "leaflet";
 import Link from "next/link";
 import { useEffect, useMemo } from "react";
 import { CircleMarker, MapContainer, Marker, Popup, TileLayer, useMap } from "react-leaflet";
+import { useLanguage } from "@/lib/language-context";
 import { osmDirectionsUrl, OSM_ATTRIBUTION, OSM_TILE_URL } from "@/lib/map";
 
 export interface MapMarkerItem {
@@ -69,6 +70,7 @@ export default function LeafletMapInner({
   heightClassName = "h-72",
   singleZoom = 15,
 }: LeafletMapProps) {
+  const { L } = useLanguage();
   const validMarkers = useMemo(
     () =>
       markers.filter(
@@ -119,7 +121,9 @@ export default function LeafletMapInner({
             }}
           >
             <Popup>
-              <span className="text-xs font-medium text-foreground">Your approximate location</span>
+              <span className="text-xs font-medium text-foreground">
+                {L("Your approximate location", "आपका अनुमानित स्थान")}
+              </span>
             </Popup>
           </CircleMarker>
         ) : null}
@@ -136,7 +140,7 @@ export default function LeafletMapInner({
                     href={`/providers/${item.slug}`}
                     className="font-semibold text-primary underline-offset-2 hover:underline"
                   >
-                    View details
+                    {L("View details", "विवरण देखें")}
                   </Link>
                   <a
                     href={osmDirectionsUrl(item.latitude, item.longitude)}
@@ -144,7 +148,7 @@ export default function LeafletMapInner({
                     rel="noreferrer"
                     className="font-medium text-primary underline-offset-2 hover:underline"
                   >
-                    Directions
+                    {L("Directions", "रास्ता देखें")}
                   </a>
                 </div>
               </div>

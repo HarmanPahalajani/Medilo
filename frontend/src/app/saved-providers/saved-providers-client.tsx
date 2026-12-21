@@ -20,14 +20,20 @@ import { Callout } from "@/components/ui/callout";
 import { EmptyState, LoadingState, PageHeader } from "@/components/ui/primitives";
 import { api, errorMessage, isAbortError } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { useLanguage } from "@/lib/language-context";
+import { localizeCity, localizeProviderType, localizeState } from "@/lib/localize-data";
 
 export function SavedProvidersClient() {
+  const { L } = useLanguage();
   return (
     <div className="page-shell space-y-7">
       <PageHeader
-        eyebrow="Shortlist"
-        title="Saved providers"
-        description="Providers you want to come back to. Saving a provider is private to your account; removing one does not affect any care plan."
+        eyebrow={L("Shortlist", "पसंदीदा सूची")}
+        title={L("Saved providers", "सेव किए गए अस्पताल")}
+        description={L(
+          "Providers you want to come back to. Saving a provider is private to your account; removing one does not affect any care plan.",
+          "वे अस्पताल जिन पर आप बाद में लौटना चाहते हैं। इन्हें सेव करना आपके खाते तक निजी है; हटाने से किसी केयर प्लान पर असर नहीं पड़ता।",
+        )}
       />
 
       <AuthGate next="/saved-providers">
@@ -38,6 +44,8 @@ export function SavedProvidersClient() {
 }
 
 function SavedProvidersList() {
+  const { lang, L } = useLanguage();
+  const hi = lang === "hi";
   const [items, setItems] = useState<SavedProviderDto[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -76,16 +84,16 @@ function SavedProvidersList() {
   }, []);
 
   if (loading) {
-    return <LoadingState label="Loading your saved providers…" />;
+    return <LoadingState label={L("Loading your saved providers…", "सेव किए गए अस्पताल लोड हो रहे हैं…")} />;
   }
 
   if (error) {
     return (
-      <Callout tone="error" title="Could not load your saved providers">
+      <Callout tone="error" title={L("Could not load your saved providers", "सेव किए गए अस्पताल लोड नहीं हो सके")}>
         <p>{error}</p>
         <Button variant="outline" size="sm" className="mt-1 self-start" onClick={() => setNonce((value) => value + 1)}>
           <RotateCcw aria-hidden="true" />
-          Try again
+          {L("Try again", "पुनः प्रयास करें")}
         </Button>
       </Callout>
     );
@@ -95,12 +103,15 @@ function SavedProvidersList() {
     return (
       <EmptyState
         icon={Bookmark}
-        title="No saved providers yet"
-        description="When you find a hospital, clinic, diagnostic centre or doctor you want to consider, open their details and choose “Save provider”. They will appear here."
+        title={L("No saved providers yet", "अभी कोई अस्पताल सेव नहीं किया गया")}
+        description={L(
+          "When you find a hospital, clinic, diagnostic centre or doctor you want to consider, open their details and choose “Save provider”. They will appear here.",
+          "जब आपको कोई अस्पताल, क्लिनिक, जांच केंद्र या डॉक्टर पसंद आए, तो उसका विवरण खोलकर “अस्पताल सेव करें” दबाएं। वह यहाँ दिखाई देगा।",
+        )}
         action={
           <ButtonLink href="/providers">
             <Bookmark aria-hidden="true" />
-            Find providers
+            {L("Find providers", "अस्पताल खोजें")}
           </ButtonLink>
         }
       />
@@ -111,16 +122,18 @@ function SavedProvidersList() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <p aria-live="polite" className="text-sm text-ink-soft">
-          <strong className="font-semibold text-foreground">{items.length}</strong> saved provider
-          {items.length === 1 ? "" : "s"}
+          <strong className="font-semibold text-foreground">{items.length}</strong>{" "}
+          {hi
+            ? "सेव किए गए अस्पताल"
+            : `saved provider${items.length === 1 ? "" : "s"}`}
         </p>
         <ButtonLink href="/providers" variant="outline" size="sm">
-          Browse more providers
+          {L("Browse more providers", "और अस्पताल देखें")}
         </ButtonLink>
       </div>
 
       {actionError ? (
-        <Callout tone="error" title="Could not remove that provider">
+        <Callout tone="error" title={L("Could not remove that provider", "अस्पताल हटाया नहीं जा सका")}>
           <p>{actionError}</p>
         </Callout>
       ) : null}
@@ -128,19 +141,20 @@ function SavedProvidersList() {
       <ul className="grid gap-4 md:grid-cols-2">
         {items.map((saved) => {
           const provider = saved.provider;
-          const typeLabel =
-            PROVIDER_TYPE_LABELS[provider.type as ProviderType] ?? provider.type.replaceAll("_", " ");
+          const typeLabel = hi
+            ? localizeProviderType(provider.type, lang)
+            : PROVIDER_TYPE_LABELS[provider.type as ProviderType] ?? provider.type.replaceAll("_", " ");
           const removing = removingId === provider.id;
           return (
             <li key={provider.id}>
               <article className="surface-card flex h-full flex-col p-5 sm:p-6">
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge tone="teal">{typeLabel}</Badge>
-                  {provider.isDemo ? <Badge tone="amber">Demo data</Badge> : null}
+                  {provider.isDemo ? <Badge tone="amber">{L("Demo data", "डेमो डेटा")}</Badge> : null}
                   {provider.verified && !provider.isDemo ? (
                     <Badge tone="green">
                       <BadgeCheck aria-hidden="true" />
-                      Verified listing
+                      {L("Verified listing", "सत्यापित सूची")}
                     </Badge>
                   ) : null}
                 </div>
@@ -158,7 +172,7 @@ function SavedProvidersList() {
                   <p className="flex items-start gap-2">
                     <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
                     <span>
-                      {provider.city}, {provider.state}
+                      {localizeCity(provider.city, lang)}, {localizeState(provider.state, lang)}
                     </span>
                   </p>
                   <p className="flex items-start gap-2">
@@ -172,12 +186,14 @@ function SavedProvidersList() {
                   </p>
                 </div>
 
-                <p className="mt-3 text-xs text-muted-foreground">Saved on {formatDate(saved.savedAt)}</p>
+                <p className="mt-3 text-xs text-muted-foreground">
+                  {hi ? `सेव तिथि: ${formatDate(saved.savedAt)}` : `Saved on ${formatDate(saved.savedAt)}`}
+                </p>
 
                 <div className="mt-5 flex flex-1 flex-col justify-end">
                   <div className="flex flex-wrap gap-2">
                     <ButtonLink href={`/providers/${provider.slug}`} size="sm">
-                      View details
+                      {L("View details", "विवरण देखें")}
                     </ButtonLink>
                     <ButtonLink
                       href={`/estimator?city=${encodeURIComponent(provider.city)}`}
@@ -185,7 +201,9 @@ function SavedProvidersList() {
                       size="sm"
                     >
                       <Calculator aria-hidden="true" />
-                      Compare costs in {provider.city}
+                      {hi
+                        ? `${localizeCity(provider.city, lang)} में खर्च तुलना`
+                        : `Compare costs in ${provider.city}`}
                     </ButtonLink>
                     <Button
                       variant="ghost"
@@ -194,10 +212,10 @@ function SavedProvidersList() {
                       loading={removing}
                       disabled={removingId !== null && !removing}
                       onClick={() => void remove(provider.id)}
-                      aria-label={`Remove ${provider.name} from saved providers`}
+                      aria-label={`${L("Remove", "हटाएं")} ${provider.name}`}
                     >
                       {removing ? null : <Trash2 aria-hidden="true" />}
-                      Remove
+                      {L("Remove", "हटाएं")}
                     </Button>
                   </div>
                 </div>

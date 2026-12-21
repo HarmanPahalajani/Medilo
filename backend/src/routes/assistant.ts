@@ -37,10 +37,11 @@ export function registerAssistantRoutes(app: FastifyInstance, deps: RouteDeps): 
         fullText = answer.answer;
         mode = answer.mode;
       } catch {
-        const guide = buildNavigationGuide(latestMsg);
+        const guide = buildNavigationGuide(latestMsg, input.language);
+        const prefix = input.language === "hi" ? "सुझाई गई विशेषज्ञताएं:" : "Suggested specialties:";
         const specialtyText =
           guide.matched.length > 0
-            ? `Suggested specialties: ${guide.matched.map((m) => `${m.name} (${m.reason})`).join("; ")}. `
+            ? `${prefix} ${guide.matched.map((m) => `${m.name} (${m.reason})`).join("; ")}. `
             : "";
         fullText = `${specialtyText}${guide.steps.join(" ")} ${guide.disclaimer}`.trim();
         mode = "guide_fallback";
@@ -66,7 +67,7 @@ export function registerAssistantRoutes(app: FastifyInstance, deps: RouteDeps): 
     { config: { rateLimit: { max: 30, timeWindow: "1 minute" } } },
     async (request, reply) => {
       const input = parseInput(guideRequestSchema, request.body);
-      return sendData(reply, buildNavigationGuide(input.query));
+      return sendData(reply, buildNavigationGuide(input.query, input.language));
     },
   );
 }

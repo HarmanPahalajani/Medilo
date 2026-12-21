@@ -4,6 +4,7 @@ import { RotateCcw, TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useEffect } from "react";
 import { Button, ButtonLink } from "@/components/ui/button";
+import { useLanguage } from "@/lib/language-context";
 
 export default function GlobalError({
   error,
@@ -12,8 +13,10 @@ export default function GlobalError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const { lang } = useLanguage();
+  const hi = lang === "hi";
+
   useEffect(() => {
-    // The browser console is fine for demo diagnostics; nothing is sent to a server.
     console.error("Unexpected page error", error);
   }, [error]);
 
@@ -23,33 +26,37 @@ export default function GlobalError({
         <span className="flex size-12 items-center justify-center rounded-2xl bg-destructive/10 text-destructive">
           <TriangleAlert className="size-6" aria-hidden="true" />
         </span>
-        <h1 className="text-2xl font-semibold sm:text-3xl">Something went wrong on this page</h1>
+        <h1 className="text-2xl font-semibold sm:text-3xl">
+          {hi ? "इस पेज पर कुछ गलत हो गया" : "Something went wrong on this page"}
+        </h1>
         <p className="max-w-md text-pretty text-sm leading-relaxed text-ink-soft">
-          An unexpected error stopped this page from loading. Your account and saved data are not affected. Try
-          again, or go back to a safe starting point.
+          {hi
+            ? "एक अप्रत्याशित त्रुटि के कारण यह पेज लोड नहीं हो सका। आपका खाता और सहेजा गया डेटा सुरक्षित है।"
+            : "An unexpected error stopped this page from loading. Your account and saved data are not affected. Try again, or go back to a safe starting point."}
         </p>
         {error.digest ? (
           <p className="text-xs text-muted-foreground">
-            Reference: <code className="rounded bg-muted px-1.5 py-0.5">{error.digest}</code>
+            {hi ? "संदर्भ: " : "Reference: "}
+            <code className="rounded bg-muted px-1.5 py-0.5">{error.digest}</code>
           </p>
         ) : null}
         <div className="mt-1 flex flex-wrap justify-center gap-2">
           <Button onClick={reset}>
             <RotateCcw aria-hidden="true" />
-            Try again
+            {hi ? "पुनः प्रयास करें" : "Try again"}
           </Button>
           <ButtonLink href="/" variant="outline">
-            Go to home
+            {hi ? "होम पर जाएं" : "Go to home"}
           </ButtonLink>
         </div>
         <p className="mt-2 text-sm text-muted-foreground">
-          If this is a medical emergency, call{" "}
+          {hi ? "मेडिकल इमरजेंसी में तुरंत " : "If this is a medical emergency, call "}
           <a href="tel:108" className="font-semibold text-destructive underline underline-offset-2">
             108
           </a>{" "}
-          or go to the nearest emergency department.{" "}
+          {hi ? "पर कॉल करें या नजदीकी आपातकालीन विभाग जाएं। " : "or go to the nearest emergency department. "}
           <Link href="/providers" className="font-medium text-primary underline underline-offset-2">
-            Browse providers
+            {hi ? "अस्पताल देखें" : "Browse providers"}
           </Link>
         </p>
       </div>

@@ -6,6 +6,7 @@ import type { PaginationMeta } from "@medilo/shared";
 import { Badge, type BadgeTone } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Callout } from "@/components/ui/callout";
+import { useLanguage } from "@/lib/language-context";
 
 export type AdminTab =
   | "overview"
@@ -20,20 +21,23 @@ export function Pagination({
   meta,
   onPage,
   disabled = false,
-  label = "Results pages",
+  label,
 }: {
   meta: PaginationMeta | null;
   onPage: (page: number) => void;
   disabled?: boolean;
   label?: string;
 }) {
+  const { L, lang } = useLanguage();
   if (!meta || meta.totalPages <= 1) return null;
   const from = (meta.page - 1) * meta.pageSize + 1;
   const to = Math.min(meta.page * meta.pageSize, meta.total);
   return (
-    <nav aria-label={label} className="flex flex-wrap items-center justify-between gap-3 pt-1">
+    <nav aria-label={label ?? L("Results pages", "परिणाम पृष्ठ")} className="flex flex-wrap items-center justify-between gap-3 pt-1">
       <p className="text-sm text-muted-foreground">
-        Showing {from}–{to} of {meta.total}
+        {lang === "hi"
+          ? `${meta.total} में से ${from}–${to} दिखा रहे हैं`
+          : `Showing ${from}–${to} of ${meta.total}`}
       </p>
       <div className="flex items-center gap-2">
         <Button
@@ -43,10 +47,18 @@ export function Pagination({
           disabled={disabled || meta.page <= 1}
         >
           <ChevronLeft aria-hidden="true" />
-          Previous
+          {L("Previous", "पिछला")}
         </Button>
         <span className="px-1 text-sm text-muted-foreground" aria-live="polite">
-          Page <strong className="font-semibold text-foreground">{meta.page}</strong> of {meta.totalPages}
+          {lang === "hi" ? (
+            <>
+              पृष्ठ <strong className="font-semibold text-foreground">{meta.page}</strong> / {meta.totalPages}
+            </>
+          ) : (
+            <>
+              Page <strong className="font-semibold text-foreground">{meta.page}</strong> of {meta.totalPages}
+            </>
+          )}
         </span>
         <Button
           variant="outline"
@@ -54,7 +66,7 @@ export function Pagination({
           onClick={() => onPage(meta.page + 1)}
           disabled={disabled || meta.page >= meta.totalPages}
         >
-          Next
+          {L("Next", "अगला")}
           <ChevronRight aria-hidden="true" />
         </Button>
       </div>
@@ -86,6 +98,7 @@ export function AdminEditor({
   onClose: () => void;
   children: ReactNode;
 }) {
+  const { L } = useLanguage();
   return (
     <section className="surface-card space-y-4 border-primary/25 p-5 sm:p-6" aria-label={title}>
       <div className="flex items-start justify-between gap-3">
@@ -93,9 +106,9 @@ export function AdminEditor({
           <h3 className="text-lg font-semibold">{title}</h3>
           {description ? <p className="mt-1 text-sm leading-relaxed text-ink-soft">{description}</p> : null}
         </div>
-        <Button variant="ghost" size="sm" onClick={onClose} aria-label="Close editor">
+        <Button variant="ghost" size="sm" onClick={onClose} aria-label={L("Close editor", "संपादक बंद करें")}>
           <X aria-hidden="true" />
-          Close
+          {L("Close", "बंद करें")}
         </Button>
       </div>
       {children}
@@ -105,8 +118,8 @@ export function AdminEditor({
 
 export function BoolBadge({
   value,
-  trueLabel = "Yes",
-  falseLabel = "No",
+  trueLabel,
+  falseLabel,
   trueTone = "green",
   falseTone = "neutral",
 }: {
@@ -116,9 +129,10 @@ export function BoolBadge({
   trueTone?: BadgeTone;
   falseTone?: BadgeTone;
 }) {
+  const { L } = useLanguage();
   return (
     <Badge size="sm" tone={value ? trueTone : falseTone}>
-      {value ? trueLabel : falseLabel}
+      {value ? (trueLabel ?? L("Yes", "हाँ")) : (falseLabel ?? L("No", "नहीं"))}
     </Badge>
   );
 }
@@ -127,7 +141,7 @@ export function FormActions({
   saving,
   onCancel,
   submitLabel,
-  savingLabel = "Saving…",
+  savingLabel,
   icon: Icon,
 }: {
   saving: boolean;
@@ -136,14 +150,15 @@ export function FormActions({
   savingLabel?: string;
   icon?: LucideIcon;
 }) {
+  const { L } = useLanguage();
   return (
     <div className="flex flex-wrap justify-end gap-2">
       <Button variant="ghost" onClick={onCancel} disabled={saving}>
-        Cancel
+        {L("Cancel", "रद्द करें")}
       </Button>
       <Button type="submit" loading={saving}>
         {saving ? null : Icon ? <Icon aria-hidden="true" /> : null}
-        {saving ? savingLabel : submitLabel}
+        {saving ? (savingLabel ?? L("Saving…", "सहेजा जा रहा है…")) : submitLabel}
       </Button>
     </div>
   );
@@ -171,11 +186,12 @@ export function AdminErrorCallout({
   message: string;
   onRetry: () => void;
 }) {
+  const { L } = useLanguage();
   return (
     <Callout tone="error" title={title}>
       <p>{message}</p>
       <Button variant="outline" size="sm" className="mt-1 self-start" onClick={onRetry}>
-        Try again
+        {L("Try again", "पुनः प्रयास करें")}
       </Button>
     </Callout>
   );

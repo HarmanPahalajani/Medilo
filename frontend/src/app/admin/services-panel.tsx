@@ -11,6 +11,8 @@ import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/field"
 import { LoadingState } from "@/components/ui/primitives";
 import { api, errorMessage, fieldErrorMap } from "@/lib/api";
 import { formatDate } from "@/lib/format";
+import { useLanguage } from "@/lib/language-context";
+import { localizeServiceCategory, localizeServiceDesc, localizeServiceName } from "@/lib/localize-data";
 import { invalidateCatalog } from "@/lib/use-catalog";
 import {
   AdminEditor,
@@ -24,6 +26,7 @@ import {
 type EditorState = { mode: "create" } | { mode: "edit"; service: AdminService } | null;
 
 export function ServicesPanel() {
+  const { L, lang } = useLanguage();
   const [items, setItems] = useState<AdminService[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -62,7 +65,10 @@ export function ServicesPanel() {
     <div className="space-y-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-ink-soft">
-          Services are the treatments, tests and follow-ups used by the directory and the cost estimator.
+          {L(
+            "Services are the treatments, tests and follow-ups used by the directory and the cost estimator.",
+            "सेवाएँ वे इलाज, जांच और फ़ॉलो-अप हैं जिनका उपयोग निर्देशिका और खर्च अनुमानक में होता है।",
+          )}
         </p>
         <Button
           className="shrink-0 self-start sm:self-auto"
@@ -72,7 +78,7 @@ export function ServicesPanel() {
           }}
         >
           <Plus aria-hidden="true" />
-          Add service
+          {L("Add service", "सेवा जोड़ें")}
         </Button>
       </div>
 
@@ -93,48 +99,63 @@ export function ServicesPanel() {
 
       {error ? (
         <AdminErrorCallout
-          title="Could not load services"
+          title={L("Could not load services", "सेवाएँ लोड नहीं हो सकीं")}
           message={error}
           onRetry={() => setNonce((value) => value + 1)}
         />
       ) : loading && items.length === 0 ? (
-        <LoadingState label="Loading services…" />
+        <LoadingState label={L("Loading services…", "सेवाएँ लोड हो रही हैं…")} />
       ) : items.length === 0 ? (
         <div className="surface-card px-6 py-10 text-center text-sm text-muted-foreground">
-          No services yet. Add the first service to use it in pricing records.
+          {L(
+            "No services yet. Add the first service to use it in pricing records.",
+            "अभी कोई सेवा नहीं है। दर रिकॉर्ड में उपयोग करने के लिए पहली सेवा जोड़ें।",
+          )}
         </div>
       ) : (
-        <TableRegion label="Services table">
+        <TableRegion label={L("Services table", "सेवा तालिका")}>
           <table className="w-full min-w-[820px] border-collapse text-left text-sm">
             <thead className="bg-muted text-xs uppercase tracking-wide text-muted-foreground">
               <tr>
-                <th scope="col" className="px-4 py-3 font-semibold">Service</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Category</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Description</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Flags</th>
-                <th scope="col" className="px-4 py-3 font-semibold">Updated</th>
-                <th scope="col" className="px-4 py-3 text-right font-semibold">Actions</th>
+                <th scope="col" className="px-4 py-3 font-semibold">{L("Service", "सेवा")}</th>
+                <th scope="col" className="px-4 py-3 font-semibold">{L("Category", "श्रेणी")}</th>
+                <th scope="col" className="px-4 py-3 font-semibold">{L("Description", "विवरण")}</th>
+                <th scope="col" className="px-4 py-3 font-semibold">{L("Flags", "स्थिति")}</th>
+                <th scope="col" className="px-4 py-3 font-semibold">{L("Updated", "अपडेट")}</th>
+                <th scope="col" className="px-4 py-3 text-right font-semibold">{L("Actions", "कार्रवाई")}</th>
               </tr>
             </thead>
             <tbody className={`divide-y divide-border ${loading ? "opacity-60" : ""}`} aria-busy={loading || undefined}>
               {items.map((service) => (
                 <tr key={service.id} className="align-top">
                   <td className="px-4 py-3">
-                    <p className="font-medium text-foreground">{service.name}</p>
+                    <p className="font-medium text-foreground">
+                      {localizeServiceName(service.name, service.slug, lang)}
+                    </p>
                     <p className="text-xs text-muted-foreground">/{service.slug}</p>
                   </td>
                   <td className="px-4 py-3">
                     <Badge size="sm" tone="teal">
-                      {SERVICE_CATEGORY_LABELS[service.category] ?? service.category}
+                      {localizeServiceCategory(service.category, lang) ||
+                        SERVICE_CATEGORY_LABELS[service.category] ||
+                        service.category}
                     </Badge>
                   </td>
-                  <td className="max-w-80 px-4 py-3 text-xs leading-relaxed text-ink-soft">{service.description}</td>
+                  <td className="max-w-80 px-4 py-3 text-xs leading-relaxed text-ink-soft">
+                    {localizeServiceDesc(service.description, service.slug, lang)}
+                  </td>
                   <td className="px-4 py-3">
                     <div className="flex flex-wrap gap-1">
-                      <BoolBadge value={service.active} trueLabel="Active" falseLabel="Inactive" trueTone="green" falseTone="red" />
+                      <BoolBadge
+                        value={service.active}
+                        trueLabel={L("Active", "सक्रिय")}
+                        falseLabel={L("Inactive", "निष्क्रिय")}
+                        trueTone="green"
+                        falseTone="red"
+                      />
                       {service.isDemo ? (
                         <Badge size="sm" tone="amber">
-                          Demo
+                          {L("Demo", "डेमो")}
                         </Badge>
                       ) : null}
                     </div>
@@ -148,10 +169,10 @@ export function ServicesPanel() {
                         setEditor({ mode: "edit", service });
                         setNotice(null);
                       }}
-                      aria-label={`Edit ${service.name}`}
+                      aria-label={`${L("Edit", "संपादित करें")} ${service.name}`}
                     >
                       <Pencil aria-hidden="true" />
-                      Edit
+                      {L("Edit", "संपादित करें")}
                     </Button>
                   </td>
                 </tr>
@@ -175,6 +196,7 @@ function ServiceForm({
   onSaved: (message: string) => void;
   onCancel: () => void;
 }) {
+  const { L, lang } = useLanguage();
   const [name, setName] = useState(service?.name ?? "");
   const [category, setCategory] = useState<ServiceCategory>(service?.category ?? "consultation");
   const [description, setDescription] = useState(service?.description ?? "");
@@ -199,7 +221,11 @@ function ServiceForm({
       } else if (service) {
         await api.patch<AdminService>(`/admin/services/${service.id}`, payload);
       }
-      onSaved(mode === "create" ? "Service created." : "Service updated.");
+      onSaved(
+        mode === "create"
+          ? L("Service created.", "सेवा जोड़ी गई।")
+          : L("Service updated.", "सेवा अपडेट की गई।"),
+      );
     } catch (cause) {
       const fieldErrors = fieldErrorMap(cause);
       setErrors(fieldErrors);
@@ -213,39 +239,55 @@ function ServiceForm({
 
   return (
     <AdminEditor
-      title={mode === "create" ? "Add service" : `Edit ${service?.name ?? "service"}`}
+      title={
+        mode === "create"
+          ? L("Add service", "सेवा जोड़ें")
+          : `${L("Edit", "संपादित करें")} ${service ? localizeServiceName(service.name, service.slug, lang) : L("service", "सेवा")}`
+      }
       description={
         mode === "create"
-          ? "New services get a slug automatically from the name and become available to pricing records right away."
-          : "The slug stays the same so existing links and price records keep working."
+          ? L(
+              "New services get a slug automatically from the name and become available to pricing records right away.",
+              "नई सेवा के लिए स्लग अपने आप बन जाता है और वह दर रिकॉर्ड के लिए तुरंत उपलब्ध हो जाती है।",
+            )
+          : L(
+              "The slug stays the same so existing links and price records keep working.",
+              "स्लग वही रहता है ताकि मौजूदा लिंक और दर रिकॉर्ड काम करते रहें।",
+            )
       }
       onClose={onCancel}
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {formError ? (
-          <Callout tone="error" title="Could not save the service">
+          <Callout tone="error" title={L("Could not save the service", "सेवा सहेजी नहीं जा सकी")}>
             <p>{formError}</p>
           </Callout>
         ) : null}
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Name" required error={errors.name?.[0]}>
+          <Field label={L("Name", "नाम")} required error={errors.name?.[0]}>
             {(control) => (
-              <Input {...control} value={name} onChange={(event) => setName(event.target.value)} maxLength={100} placeholder="e.g. ECG test" />
+              <Input
+                {...control}
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                maxLength={100}
+                placeholder={L("e.g. ECG test", "जैसे: ईसीजी जांच")}
+              />
             )}
           </Field>
-          <Field label="Category" required error={errors.category?.[0]}>
+          <Field label={L("Category", "श्रेणी")} required error={errors.category?.[0]}>
             {(control) => (
               <Select {...control} value={category} onChange={(event) => setCategory(event.target.value as ServiceCategory)}>
                 {SERVICE_CATEGORIES.map((option) => (
                   <option key={option} value={option}>
-                    {SERVICE_CATEGORY_LABELS[option]}
+                    {localizeServiceCategory(option, lang) || SERVICE_CATEGORY_LABELS[option]}
                   </option>
                 ))}
               </Select>
             )}
           </Field>
-          <Field label="Description" required error={errors.description?.[0]} className="sm:col-span-2">
+          <Field label={L("Description", "विवरण")} required error={errors.description?.[0]} className="sm:col-span-2">
             {(control) => (
               <Textarea {...control} value={description} onChange={(event) => setDescription(event.target.value)} rows={3} maxLength={800} />
             )}
@@ -255,13 +297,13 @@ function ServiceForm({
         <Checkbox
           checked={isDemo}
           onChange={(event) => setIsDemo(event.target.checked)}
-          label="Synthetic demo service"
+          label={L("Synthetic demo service", "सिंथेटिक डेमो सेवा")}
         />
 
         <FormActions
           saving={saving}
           onCancel={onCancel}
-          submitLabel={mode === "create" ? "Create service" : "Save changes"}
+          submitLabel={mode === "create" ? L("Create service", "सेवा बनाएं") : L("Save changes", "बदलाव सहेजें")}
           icon={mode === "create" ? Plus : undefined}
         />
       </form>

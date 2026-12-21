@@ -35,6 +35,14 @@ import {
   EXPENSE_STATUS_LABELS,
 } from "@/lib/care";
 import { formatDateTime, formatInr, toDateTimeLocalValue } from "@/lib/format";
+import { useLanguage } from "@/lib/language-context";
+import {
+  APPOINTMENT_STATUS_HI,
+  EXPENSE_STATUS_HI,
+  localizeCity,
+  localizeServiceCategory,
+  localizeServiceName,
+} from "@/lib/localize-data";
 import { cn } from "@/lib/utils";
 
 function defaultTomorrowAtTen(): string {
@@ -63,6 +71,7 @@ function SectionShell({
   onToggleAdd: () => void;
   children: ReactNode;
 }) {
+  const { L } = useLanguage();
   return (
     <section className="surface-card overflow-hidden" aria-label={title}>
       <div className="flex flex-col gap-3 border-b border-border bg-muted/40 p-5 sm:flex-row sm:items-start sm:justify-between">
@@ -84,7 +93,7 @@ function SectionShell({
           className="shrink-0 self-start"
         >
           {adding ? <X aria-hidden="true" /> : <Plus aria-hidden="true" />}
-          {adding ? "Close form" : addLabel}
+          {adding ? L("Close form", "फ़ॉर्म बंद करें") : addLabel}
         </Button>
       </div>
       <div className="space-y-4 p-4 sm:p-5">{children}</div>
@@ -107,14 +116,15 @@ function DeleteControls({
   onConfirm: () => void;
   entityLabel: string;
 }) {
+  const { L } = useLanguage();
   if (confirming) {
     return (
-      <div className="flex shrink-0 flex-wrap items-center gap-1.5" role="group" aria-label={`Confirm delete ${entityLabel}`}>
+      <div className="flex shrink-0 flex-wrap items-center gap-1.5" role="group" aria-label={`${L("Confirm delete", "हटाने की पुष्टि करें")} ${entityLabel}`}>
         <Button variant="danger" size="sm" loading={busy} onClick={onConfirm}>
-          Delete
+          {L("Delete", "हटाएं")}
         </Button>
         <Button variant="ghost" size="sm" onClick={onCancel} disabled={busy}>
-          Cancel
+          {L("Cancel", "रद्द करें")}
         </Button>
       </div>
     );
@@ -125,8 +135,8 @@ function DeleteControls({
       size="sm"
       className="shrink-0 px-2.5 text-muted-foreground hover:text-destructive"
       onClick={onAsk}
-      aria-label={`Delete ${entityLabel}`}
-      title={`Delete ${entityLabel}`}
+      aria-label={`${L("Delete", "हटाएं")} ${entityLabel}`}
+      title={`${L("Delete", "हटाएं")} ${entityLabel}`}
     >
       <Trash2 aria-hidden="true" />
     </Button>
@@ -146,6 +156,10 @@ export function AppointmentsSection({
   services: ServiceDto[];
   onChanged: () => Promise<void>;
 }) {
+  const { lang, L } = useLanguage();
+  const hi = lang === "hi";
+  const apptLabel = (s: AppointmentStatus) =>
+    hi ? (APPOINTMENT_STATUS_HI[s] ?? APPOINTMENT_STATUS_LABELS[s]) : APPOINTMENT_STATUS_LABELS[s];
   const [adding, setAdding] = useState(false);
   const [title, setTitle] = useState("");
   const [scheduledAt, setScheduledAt] = useState(defaultTomorrowAtTen);
@@ -173,9 +187,11 @@ export function AppointmentsSection({
     event.preventDefault();
     setFormError(null);
     const nextErrors: Record<string, string[]> = {};
-    if (title.trim().length < 2) nextErrors.title = ["Enter an appointment or test name."];
+    if (title.trim().length < 2) {
+      nextErrors.title = [L("Enter an appointment or test name.", "अपॉइंटमेंट या जांच का नाम दर्ज करें।")];
+    }
     if (!scheduledAt || Number.isNaN(new Date(scheduledAt).getTime())) {
-      nextErrors.scheduledAt = ["Choose a date and time."];
+      nextErrors.scheduledAt = [L("Choose a date and time.", "तारीख और समय चुनें।")];
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -235,10 +251,13 @@ export function AppointmentsSection({
   return (
     <SectionShell
       icon={<CalendarPlus className="size-5" aria-hidden="true" />}
-      title="Appointments & tests"
+      title={L("Appointments & tests", "अपॉइंटमेंट और जांच")}
       count={plan.appointments.length}
-      description="Visits, scans and tests you are planning. Update the status as things progress."
-      addLabel="Add appointment"
+      description={L(
+        "Visits, scans and tests you are planning. Update the status as things progress.",
+        "आने वाली विज़िट, स्कैन और जांच। समय के अनुसार स्थिति अपडेट करें।",
+      )}
+      addLabel={L("Add appointment", "अपॉइंटमेंट जोड़ें")}
       adding={adding}
       onToggleAdd={() => {
         if (adding) {
@@ -250,7 +269,7 @@ export function AppointmentsSection({
       }}
     >
       {actionError ? (
-        <Callout tone="error" title="Could not update appointments">
+        <Callout tone="error" title={L("Could not update appointments", "अपॉइंटमेंट अपडेट नहीं हो सके")}>
           <p>{actionError}</p>
         </Callout>
       ) : null}
@@ -258,18 +277,18 @@ export function AppointmentsSection({
       {adding ? (
         <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-border bg-muted/40 p-4" noValidate>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Appointment or test" required error={errors.title?.[0]} className="sm:col-span-2">
+            <Field label={L("Appointment or test", "अपॉइंटमेंट या जांच")} required error={errors.title?.[0]} className="sm:col-span-2">
               {(control) => (
                 <Input
                   {...control}
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
-                  placeholder="e.g. Cardiology consultation"
+                  placeholder={L("e.g. Cardiology consultation", "उदा. हृदय रोग परामर्श")}
                   maxLength={120}
                 />
               )}
             </Field>
-            <Field label="Date and time" required error={errors.scheduledAt?.[0]}>
+            <Field label={L("Date and time", "तारीख और समय")} required error={errors.scheduledAt?.[0]}>
               {(control) => (
                 <Input
                   {...control}
@@ -279,37 +298,40 @@ export function AppointmentsSection({
                 />
               )}
             </Field>
-            <Field label="Provider" optionalLabel error={errors.providerId?.[0]}>
+            <Field label={L("Provider", "अस्पताल")} optionalLabel error={errors.providerId?.[0]}>
               {(control) => (
                 <Select {...control} value={providerId} onChange={(event) => setProviderId(event.target.value)}>
-                  <option value="">Not linked to a provider</option>
+                  <option value="">{L("Not linked to a provider", "किसी अस्पताल से लिंक नहीं")}</option>
                   {providers.map((provider) => (
                     <option key={provider.id} value={provider.id}>
-                      {provider.name} — {provider.city}
+                      {provider.name} — {localizeCity(provider.city, lang)}
                     </option>
                   ))}
                 </Select>
               )}
             </Field>
-            <Field label="Service" optionalLabel error={errors.serviceId?.[0]}>
+            <Field label={L("Service", "सेवा")} optionalLabel error={errors.serviceId?.[0]}>
               {(control) => (
                 <Select {...control} value={serviceId} onChange={(event) => setServiceId(event.target.value)}>
-                  <option value="">Not linked to a service</option>
+                  <option value="">{L("Not linked to a service", "किसी सेवा से लिंक नहीं")}</option>
                   {services.map((service) => (
                     <option key={service.id} value={service.id}>
-                      {service.name}
+                      {localizeServiceName(service.name, service.slug, lang)}
                     </option>
                   ))}
                 </Select>
               )}
             </Field>
-            <Field label="Notes" optionalLabel error={errors.notes?.[0]} className="sm:col-span-2">
+            <Field label={L("Notes", "नोट्स")} optionalLabel error={errors.notes?.[0]} className="sm:col-span-2">
               {(control) => (
                 <Textarea
                   {...control}
                   value={notes}
                   onChange={(event) => setNotes(event.target.value)}
-                  placeholder="Questions to ask, documents to carry, fasting instructions…"
+                  placeholder={L(
+                    "Questions to ask, documents to carry, fasting instructions…",
+                    "पूछने वाले सवाल, साथ ले जाने वाले दस्तावेज़, निर्देश…",
+                  )}
                   maxLength={1000}
                   rows={2}
                 />
@@ -331,11 +353,11 @@ export function AppointmentsSection({
               }}
               disabled={saving}
             >
-              Cancel
+              {L("Cancel", "रद्द करें")}
             </Button>
             <Button type="submit" size="sm" loading={saving}>
               {saving ? null : <Plus aria-hidden="true" />}
-              Add appointment
+              {L("Add appointment", "अपॉइंटमेंट जोड़ें")}
             </Button>
           </div>
         </form>
@@ -343,7 +365,10 @@ export function AppointmentsSection({
 
       {plan.appointments.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-          No appointments or tests yet. Add the next visit or scan you have planned.
+          {L(
+            "No appointments or tests yet. Add the next visit or scan you have planned.",
+            "अभी कोई अपॉइंटमेंट या जांच दर्ज नहीं है। अगली विज़िट या जांच जोड़ें।",
+          )}
         </p>
       ) : (
         <ul className="divide-y divide-border rounded-xl border border-border">
@@ -362,7 +387,7 @@ export function AppointmentsSection({
                           : "amber"
                     }
                   >
-                    {APPOINTMENT_STATUS_LABELS[appointment.status]}
+                    {apptLabel(appointment.status)}
                   </Badge>
                 </div>
                 <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted-foreground">
@@ -376,7 +401,9 @@ export function AppointmentsSection({
                       {appointment.providerName}
                     </span>
                   ) : null}
-                  {appointment.serviceName ? <span>{appointment.serviceName}</span> : null}
+                  {appointment.serviceName ? (
+                    <span>{localizeServiceName(appointment.serviceName, undefined, lang)}</span>
+                  ) : null}
                 </p>
                 {appointment.notes ? (
                   <p className="text-pretty text-sm leading-relaxed text-ink-soft">{appointment.notes}</p>
@@ -384,7 +411,7 @@ export function AppointmentsSection({
               </div>
               <div className="flex shrink-0 flex-wrap items-center gap-1.5">
                 <Select
-                  aria-label={`Status for ${appointment.title}`}
+                  aria-label={`${L("Status for", "स्थिति")} ${appointment.title}`}
                   value={appointment.status}
                   disabled={busyId === appointment.id}
                   onChange={(event) => void changeStatus(appointment, event.target.value as AppointmentStatus)}
@@ -392,7 +419,7 @@ export function AppointmentsSection({
                 >
                   {appointmentOrder.map((status) => (
                     <option key={status} value={status}>
-                      {APPOINTMENT_STATUS_LABELS[status]}
+                      {apptLabel(status)}
                     </option>
                   ))}
                 </Select>
@@ -402,7 +429,7 @@ export function AppointmentsSection({
                   onAsk={() => setConfirmId(appointment.id)}
                   onCancel={() => setConfirmId(null)}
                   onConfirm={() => void removeAppointment(appointment.id)}
-                  entityLabel={`appointment ${appointment.title}`}
+                  entityLabel={appointment.title}
                 />
               </div>
             </li>
@@ -422,6 +449,10 @@ export function ExpensesSection({
   plan: CarePlanDetail;
   onChanged: () => Promise<void>;
 }) {
+  const { lang, L } = useLanguage();
+  const hi = lang === "hi";
+  const expStatusLabel = (s: ExpenseStatus) =>
+    hi ? (EXPENSE_STATUS_HI[s] ?? EXPENSE_STATUS_LABELS[s]) : EXPENSE_STATUS_LABELS[s];
   const [adding, setAdding] = useState(false);
   const [label, setLabel] = useState("");
   const [amount, setAmount] = useState("");
@@ -449,12 +480,12 @@ export function ExpensesSection({
     event.preventDefault();
     setFormError(null);
     const nextErrors: Record<string, string[]> = {};
-    if (label.trim().length < 2) nextErrors.label = ["Enter a short expense label."];
+    if (label.trim().length < 2) nextErrors.label = [L("Enter a short expense label.", "खर्च का छोटा नाम दर्ज करें।")];
     const numeric = Number(amount);
     if (amount.trim() === "" || !Number.isFinite(numeric) || numeric < 0) {
-      nextErrors.amount = ["Enter an amount in whole rupees."];
+      nextErrors.amount = [L("Enter an amount in whole rupees.", "पूरे रुपयों में राशि दर्ज करें।")];
     } else if (!Number.isInteger(numeric)) {
-      nextErrors.amount = ["Use whole rupees, without paise."];
+      nextErrors.amount = [L("Use whole rupees, without paise.", "बिना पैसे के पूरे रुपये लिखें।")];
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -515,10 +546,13 @@ export function ExpensesSection({
   return (
     <SectionShell
       icon={<ReceiptText className="size-5" aria-hidden="true" />}
-      title="Planned expenses"
+      title={L("Planned expenses", "योजित खर्च")}
       count={plan.expenses.length}
-      description="Money you expect to spend or have already paid. Mark items as paid as you go."
-      addLabel="Add expense"
+      description={L(
+        "Money you expect to spend or have already paid. Mark items as paid as you go.",
+        "अपेक्षित या पहले से भुगतान किए गए खर्च। भुगतान होने पर उन्हें ‘भुगतान किया’ चिह्नित करें।",
+      )}
+      addLabel={L("Add expense", "खर्च जोड़ें")}
       adding={adding}
       onToggleAdd={() => {
         if (adding) {
@@ -530,22 +564,22 @@ export function ExpensesSection({
       }}
     >
       {actionError ? (
-        <Callout tone="error" title="Could not update expenses">
+        <Callout tone="error" title={L("Could not update expenses", "खर्च अपडेट नहीं हो सका")}>
           <p>{actionError}</p>
         </Callout>
       ) : null}
 
       <div className="grid grid-cols-3 gap-2 rounded-xl bg-muted/60 p-3 text-center">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Total</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{L("Total", "कुल")}</p>
           <p className="tabular mt-0.5 text-base font-semibold text-foreground">{formatInr(plan.totals.total)}</p>
         </div>
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Paid</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{L("Paid", "भुगतान")}</p>
           <p className="tabular mt-0.5 text-base font-semibold text-success">{formatInr(plan.totals.paid)}</p>
         </div>
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">Planned</p>
+          <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground">{L("Planned", "योजित")}</p>
           <p className="tabular mt-0.5 text-base font-semibold text-warning">{formatInr(plan.totals.planned)}</p>
         </div>
       </div>
@@ -553,18 +587,18 @@ export function ExpensesSection({
       {adding ? (
         <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-border bg-muted/40 p-4" noValidate>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Expense" required error={errors.label?.[0]} className="sm:col-span-2">
+            <Field label={L("Expense", "खर्च विवरण")} required error={errors.label?.[0]} className="sm:col-span-2">
               {(control) => (
                 <Input
                   {...control}
                   value={label}
                   onChange={(event) => setLabel(event.target.value)}
-                  placeholder="e.g. Cataract surgery package advance"
+                  placeholder={L("e.g. Cataract surgery package advance", "उदा. मोतियाबिंद पैकेज अग्रिम भुगतान")}
                   maxLength={120}
                 />
               )}
             </Field>
-            <Field label="Amount (₹)" required error={errors.amount?.[0]}>
+            <Field label={L("Amount (₹)", "राशि (₹)")} required error={errors.amount?.[0]}>
               {(control) => (
                 <Input
                   {...control}
@@ -578,7 +612,7 @@ export function ExpensesSection({
                 />
               )}
             </Field>
-            <Field label="Category" required error={errors.category?.[0]}>
+            <Field label={L("Category", "श्रेणी")} required error={errors.category?.[0]}>
               {(control) => (
                 <Select
                   {...control}
@@ -587,24 +621,24 @@ export function ExpensesSection({
                 >
                   {expenseCategories.map((option) => (
                     <option key={option} value={option}>
-                      {EXPENSE_CATEGORY_LABELS_WITH_OTHER[option]}
+                      {hi ? localizeServiceCategory(option, lang) : EXPENSE_CATEGORY_LABELS_WITH_OTHER[option]}
                     </option>
                   ))}
                 </Select>
               )}
             </Field>
-            <Field label="Status" required error={errors.status?.[0]}>
+            <Field label={L("Status", "स्थिति")} required error={errors.status?.[0]}>
               {(control) => (
                 <Select {...control} value={status} onChange={(event) => setStatus(event.target.value as ExpenseStatus)}>
                   {EXPENSE_STATUSES.map((option) => (
                     <option key={option} value={option}>
-                      {EXPENSE_STATUS_LABELS[option]}
+                      {expStatusLabel(option)}
                     </option>
                   ))}
                 </Select>
               )}
             </Field>
-            <Field label="Link to appointment" optionalLabel error={errors.appointmentId?.[0]}>
+            <Field label={L("Link to appointment", "अपॉइंटमेंट से जोड़ें")} optionalLabel error={errors.appointmentId?.[0]}>
               {(control) => (
                 <Select
                   {...control}
@@ -613,7 +647,9 @@ export function ExpensesSection({
                   disabled={plan.appointments.length === 0}
                 >
                   <option value="">
-                    {plan.appointments.length === 0 ? "No appointments in this plan yet" : "Not linked"}
+                    {plan.appointments.length === 0
+                      ? L("No appointments in this plan yet", "अभी कोई अपॉइंटमेंट नहीं")
+                      : L("Not linked", "लिंक नहीं")}
                   </option>
                   {plan.appointments.map((appointment) => (
                     <option key={appointment.id} value={appointment.id}>
@@ -639,11 +675,11 @@ export function ExpensesSection({
               }}
               disabled={saving}
             >
-              Cancel
+              {L("Cancel", "रद्द करें")}
             </Button>
             <Button type="submit" size="sm" loading={saving}>
               {saving ? null : <Plus aria-hidden="true" />}
-              Add expense
+              {L("Add expense", "खर्च जोड़ें")}
             </Button>
           </div>
         </form>
@@ -651,7 +687,10 @@ export function ExpensesSection({
 
       {plan.expenses.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-          No expenses planned yet. Add expected costs to see what is paid and what is still to come.
+          {L(
+            "No expenses planned yet. Add expected costs to see what is paid and what is still to come.",
+            "अभी कोई खर्च नहीं जोड़ा गया है। अनुमानित खर्च जोड़कर भुगतान ट्रैक करें।",
+          )}
         </p>
       ) : (
         <ul className="divide-y divide-border rounded-xl border border-border">
@@ -661,10 +700,12 @@ export function ExpensesSection({
                 <p className="font-medium text-foreground">{expense.label}</p>
                 <div className="flex flex-wrap items-center gap-1.5">
                   <Badge size="sm" tone="outline">
-                    {EXPENSE_CATEGORY_LABELS_WITH_OTHER[expense.category] ?? expense.category}
+                    {hi
+                      ? localizeServiceCategory(expense.category, lang)
+                      : EXPENSE_CATEGORY_LABELS_WITH_OTHER[expense.category] ?? expense.category}
                   </Badge>
                   <Badge size="sm" tone={expense.status === "paid" ? "green" : "amber"}>
-                    {EXPENSE_STATUS_LABELS[expense.status]}
+                    {expStatusLabel(expense.status)}
                   </Badge>
                 </div>
               </div>
@@ -677,7 +718,9 @@ export function ExpensesSection({
                   disabled={busyId === expense.id}
                   onClick={() => void toggleStatus(expense)}
                 >
-                  {expense.status === "paid" ? "Mark planned" : "Mark paid"}
+                  {expense.status === "paid"
+                    ? L("Mark planned", "योजित करें")
+                    : L("Mark paid", "भुगतान चिह्नित करें")}
                 </Button>
                 <DeleteControls
                   confirming={confirmId === expense.id}
@@ -685,7 +728,7 @@ export function ExpensesSection({
                   onAsk={() => setConfirmId(expense.id)}
                   onCancel={() => setConfirmId(null)}
                   onConfirm={() => void removeExpense(expense.id)}
-                  entityLabel={`expense ${expense.label}`}
+                  entityLabel={expense.label}
                 />
               </div>
             </li>
@@ -705,6 +748,8 @@ export function RemindersSection({
   plan: CarePlanDetail;
   onChanged: () => Promise<void>;
 }) {
+  const { lang, L } = useLanguage();
+  const hi = lang === "hi";
   const [adding, setAdding] = useState(false);
   const [title, setTitle] = useState("");
   const [dueAt, setDueAt] = useState(defaultTomorrowAtTen);
@@ -726,8 +771,8 @@ export function RemindersSection({
     event.preventDefault();
     setFormError(null);
     const nextErrors: Record<string, string[]> = {};
-    if (title.trim().length < 2) nextErrors.title = ["Enter a reminder."];
-    if (!dueAt || Number.isNaN(new Date(dueAt).getTime())) nextErrors.dueAt = ["Choose a due date and time."];
+    if (title.trim().length < 2) nextErrors.title = [L("Enter a reminder.", "रिमाइंडर लिखें।")];
+    if (!dueAt || Number.isNaN(new Date(dueAt).getTime())) nextErrors.dueAt = [L("Choose a due date and time.", "तारीख और समय चुनें।")];
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
 
@@ -783,10 +828,13 @@ export function RemindersSection({
   return (
     <SectionShell
       icon={<BellRing className="size-5" aria-hidden="true" />}
-      title="Follow-up reminders"
+      title={L("Follow-up reminders", "फ़ॉलो-अप रिमाइंडर")}
       count={plan.reminders.length}
-      description="Small nudges for medicines, dressing changes, report pick-ups and follow-up visits. Tick them off when done."
-      addLabel="Add reminder"
+      description={L(
+        "Small nudges for medicines, dressing changes, report pick-ups and follow-up visits. Tick them off when done.",
+        "दवाइयों, ड्रेसिंग, रिपोर्ट लेने और फ़ॉलो-अप विज़िट के लिए रिमाइंडर। पूरा होने पर टिक करें।",
+      )}
+      addLabel={L("Add reminder", "रिमाइंडर जोड़ें")}
       adding={adding}
       onToggleAdd={() => {
         if (adding) {
@@ -798,7 +846,7 @@ export function RemindersSection({
       }}
     >
       {actionError ? (
-        <Callout tone="error" title="Could not update reminders">
+        <Callout tone="error" title={L("Could not update reminders", "रिमाइंडर अपडेट नहीं हो सका")}>
           <p>{actionError}</p>
         </Callout>
       ) : null}
@@ -806,18 +854,18 @@ export function RemindersSection({
       {adding ? (
         <form onSubmit={handleSubmit} className="space-y-4 rounded-xl border border-border bg-muted/40 p-4" noValidate>
           <div className="grid gap-3 sm:grid-cols-2">
-            <Field label="Reminder" required error={errors.title?.[0]}>
+            <Field label={L("Reminder", "रिमाइंडर")} required error={errors.title?.[0]}>
               {(control) => (
                 <Input
                   {...control}
                   value={title}
                   onChange={(event) => setTitle(event.target.value)}
-                  placeholder="e.g. Post-op eye drop review"
+                  placeholder={L("e.g. Post-op eye drop review", "उदा. ऑपरेशन के बाद आई ड्रॉप जांच")}
                   maxLength={140}
                 />
               )}
             </Field>
-            <Field label="Due date and time" required error={errors.dueAt?.[0]}>
+            <Field label={L("Due date and time", "तारीख और समय")} required error={errors.dueAt?.[0]}>
               {(control) => (
                 <Input
                   {...control}
@@ -843,11 +891,11 @@ export function RemindersSection({
               }}
               disabled={saving}
             >
-              Cancel
+              {L("Cancel", "रद्द करें")}
             </Button>
             <Button type="submit" size="sm" loading={saving}>
               {saving ? null : <Plus aria-hidden="true" />}
-              Add reminder
+              {L("Add reminder", "रिमाइंडर जोड़ें")}
             </Button>
           </div>
         </form>
@@ -855,7 +903,10 @@ export function RemindersSection({
 
       {plan.reminders.length === 0 ? (
         <p className="rounded-xl border border-dashed border-border px-4 py-6 text-center text-sm text-muted-foreground">
-          No reminders yet. Add follow-up dates so they do not get lost.
+          {L(
+            "No reminders yet. Add follow-up dates so they do not get lost.",
+            "अभी कोई रिमाइंडर नहीं है। ज़रूरी फ़ॉलो-अप तिथियां जोड़ें।",
+          )}
         </p>
       ) : (
         <ul className="divide-y divide-border rounded-xl border border-border">
@@ -885,20 +936,20 @@ export function RemindersSection({
                     <span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground">
                       <span className="inline-flex items-center gap-1.5">
                         <Clock className="size-3.5 text-primary" aria-hidden="true" />
-                        Due {formatDateTime(reminder.dueAt)}
+                        {hi ? `समय: ${formatDateTime(reminder.dueAt)}` : `Due ${formatDateTime(reminder.dueAt)}`}
                       </span>
                       {reminder.completed ? (
                         <Badge size="sm" tone="green">
                           <Check aria-hidden="true" />
-                          Done
+                          {L("Done", "पूर्ण")}
                         </Badge>
                       ) : overdue ? (
                         <Badge size="sm" tone="red">
-                          Overdue
+                          {L("Overdue", "विलंबित")}
                         </Badge>
                       ) : (
                         <Badge size="sm" tone="amber">
-                          Pending
+                          {L("Pending", "लंबित")}
                         </Badge>
                       )}
                     </span>
@@ -910,7 +961,7 @@ export function RemindersSection({
                   onAsk={() => setConfirmId(reminder.id)}
                   onCancel={() => setConfirmId(null)}
                   onConfirm={() => void removeReminder(reminder.id)}
-                  entityLabel={`reminder ${reminder.title}`}
+                  entityLabel={reminder.title}
                 />
               </li>
             );

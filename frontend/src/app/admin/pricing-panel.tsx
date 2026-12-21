@@ -22,6 +22,13 @@ import { Checkbox, Field, Input, Select, Textarea } from "@/components/ui/field"
 import { LoadingState } from "@/components/ui/primitives";
 import { api, errorMessage, fieldErrorMap, isAbortError } from "@/lib/api";
 import { formatDate, formatInrRange } from "@/lib/format";
+import { useLanguage } from "@/lib/language-context";
+import {
+  localizeCity,
+  localizeConfidence,
+  localizeRoomCategory,
+  localizeServiceName,
+} from "@/lib/localize-data";
 import { useCatalog } from "@/lib/use-catalog";
 import {
   AdminEditor,
@@ -61,6 +68,7 @@ const CONFIDENCE_TONE: Record<PriceConfidence, "green" | "amber" | "red"> = {
 type EditorState = { mode: "create" } | { mode: "edit"; record: AdminPricingRecord } | null;
 
 export function PricingPanel() {
+  const { L, lang } = useLanguage();
   const { catalog, loading: catalogLoading, error: catalogError, reload: reloadCatalog } = useCatalog();
 
   const [providers, setProviders] = useState<AdminProvider[]>([]);
@@ -139,7 +147,7 @@ export function PricingPanel() {
   return (
     <div className="space-y-4">
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_10rem_auto] lg:items-end">
-        <Field label="Filter by provider">
+        <Field label={L("Filter by provider", "अस्पताल के अनुसार छानें")}>
           {(control) => (
             <Select
               {...control}
@@ -149,16 +157,16 @@ export function PricingPanel() {
                 setPage(1);
               }}
             >
-              <option value="">All providers</option>
+              <option value="">{L("All providers", "सभी अस्पताल")}</option>
               {providers.map((provider) => (
                 <option key={provider.id} value={provider.id}>
-                  {provider.name} — {provider.city}
+                  {provider.name} — {localizeCity(provider.city, lang)}
                 </option>
               ))}
             </Select>
           )}
         </Field>
-        <Field label="Filter by service">
+        <Field label={L("Filter by service", "सेवा के अनुसार छानें")}>
           {(control) => (
             <Select
               {...control}
@@ -168,16 +176,16 @@ export function PricingPanel() {
                 setPage(1);
               }}
             >
-              <option value="">All services</option>
+              <option value="">{L("All services", "सभी सेवाएँ")}</option>
               {services.map((service) => (
                 <option key={service.id} value={service.id}>
-                  {service.name}
+                  {localizeServiceName(service.name, service.slug, lang)}
                 </option>
               ))}
             </Select>
           )}
         </Field>
-        <Field label="Status">
+        <Field label={L("Status", "स्थिति")}>
           {(control) => (
             <Select
               {...control}
@@ -187,9 +195,9 @@ export function PricingPanel() {
                 setPage(1);
               }}
             >
-              <option value="all">All</option>
-              <option value="true">Active only</option>
-              <option value="false">Inactive only</option>
+              <option value="all">{L("All", "सभी")}</option>
+              <option value="true">{L("Active only", "केवल सक्रिय")}</option>
+              <option value="false">{L("Inactive only", "केवल निष्क्रिय")}</option>
             </Select>
           )}
         </Field>
@@ -201,16 +209,16 @@ export function PricingPanel() {
           }}
         >
           <Plus aria-hidden="true" />
-          Add price record
+          {L("Add price record", "दर रिकॉर्ड जोड़ें")}
         </Button>
       </div>
 
       {providersError ? (
-        <Callout tone="warning" title="Provider list unavailable">
+        <Callout tone="warning" title={L("Provider list unavailable", "अस्पताल सूची उपलब्ध नहीं")}>
           <p>{providersError}</p>
           <Button variant="outline" size="sm" className="mt-1 self-start" onClick={() => setProvidersNonce((value) => value + 1)}>
             <RotateCcw aria-hidden="true" />
-            Try again
+            {L("Try again", "पुनः प्रयास करें")}
           </Button>
         </Callout>
       ) : null}
@@ -219,15 +227,15 @@ export function PricingPanel() {
 
       {editor?.mode === "create" ? (
         catalogError && !catalog ? (
-          <Callout tone="warning" title="Cannot open the price editor yet">
+          <Callout tone="warning" title={L("Cannot open the price editor yet", "दर संपादक अभी नहीं खुल सका")}>
             <p>{catalogError}</p>
             <Button variant="outline" size="sm" className="mt-1 self-start" onClick={reloadCatalog}>
               <RotateCcw aria-hidden="true" />
-              Try again
+              {L("Try again", "पुनः प्रयास करें")}
             </Button>
           </Callout>
         ) : !catalogReady ? (
-          <LoadingState label="Loading services and data sources…" />
+          <LoadingState label={L("Loading services and data sources…", "सेवाएँ और डेटा स्रोत लोड हो रहे हैं…")} />
         ) : (
           <PricingForm
             key="create"
@@ -244,7 +252,7 @@ export function PricingPanel() {
       ) : null}
       {editor?.mode === "edit" ? (
         !catalogReady ? (
-          <LoadingState label="Loading services and data sources…" />
+          <LoadingState label={L("Loading services and data sources…", "सेवाएँ और डेटा स्रोत लोड हो रहे हैं…")} />
         ) : (
           <PricingForm
             key={editor.record.id}
@@ -261,29 +269,29 @@ export function PricingPanel() {
 
       {error ? (
         <AdminErrorCallout
-          title="Could not load price records"
+          title={L("Could not load price records", "दर रिकॉर्ड लोड नहीं हो सके")}
           message={error}
           onRetry={() => setNonce((value) => value + 1)}
         />
       ) : loading && items.length === 0 ? (
-        <LoadingState label="Loading price records…" />
+        <LoadingState label={L("Loading price records…", "दर रिकॉर्ड लोड हो रहे हैं…")} />
       ) : items.length === 0 ? (
         <div className="surface-card px-6 py-10 text-center text-sm text-muted-foreground">
-          No price records match these filters.
+          {L("No price records match these filters.", "इन फ़िल्टर से कोई दर रिकॉर्ड नहीं मिला।")}
         </div>
       ) : (
         <>
-          <TableRegion label="Price records table">
+          <TableRegion label={L("Price records table", "दर रिकॉर्ड तालिका")}>
             <table className="w-full min-w-[1040px] border-collapse text-left text-sm">
               <thead className="bg-muted text-xs uppercase tracking-wide text-muted-foreground">
                 <tr>
-                  <th scope="col" className="px-4 py-3 font-semibold">Provider</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Service</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Indicative range</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Confidence</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Source &amp; validity</th>
-                  <th scope="col" className="px-4 py-3 font-semibold">Flags</th>
-                  <th scope="col" className="px-4 py-3 text-right font-semibold">Actions</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">{L("Provider", "अस्पताल")}</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">{L("Service", "सेवा")}</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">{L("Indicative range", "अनुमानित सीमा")}</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">{L("Confidence", "भरोसा")}</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">{L("Source & validity", "स्रोत व वैधता")}</th>
+                  <th scope="col" className="px-4 py-3 font-semibold">{L("Flags", "स्थिति")}</th>
+                  <th scope="col" className="px-4 py-3 text-right font-semibold">{L("Actions", "कार्रवाई")}</th>
                 </tr>
               </thead>
               <tbody className={`divide-y divide-border ${loading ? "opacity-60" : ""}`} aria-busy={loading || undefined}>
@@ -293,9 +301,11 @@ export function PricingPanel() {
                       <p className="font-medium text-foreground">{record.providerName}</p>
                     </td>
                     <td className="px-4 py-3">
-                      <p className="text-foreground">{record.serviceName}</p>
+                      <p className="text-foreground">{localizeServiceName(record.serviceName, undefined, lang)}</p>
                       <Badge size="sm" tone="neutral" className="mt-1">
-                        {record.roomCategory ? ROOM_CATEGORY_LABELS[record.roomCategory] : "No room category"}
+                        {record.roomCategory
+                          ? localizeRoomCategory(record.roomCategory, lang) || ROOM_CATEGORY_LABELS[record.roomCategory]
+                          : L("No room category", "कोई कमरा श्रेणी नहीं")}
                       </Badge>
                     </td>
                     <td className="tabular px-4 py-3 font-medium text-foreground">
@@ -303,22 +313,31 @@ export function PricingPanel() {
                     </td>
                     <td className="px-4 py-3">
                       <Badge size="sm" tone={CONFIDENCE_TONE[record.confidence]}>
-                        {PRICE_CONFIDENCE_LABELS[record.confidence]}
+                        {localizeConfidence(record.confidence, lang) || PRICE_CONFIDENCE_LABELS[record.confidence]}
                       </Badge>
                     </td>
                     <td className="px-4 py-3 text-xs text-ink-soft">
                       <p className="font-medium text-foreground">{record.sourceName}</p>
                       <p className="mt-0.5 text-muted-foreground">
-                        {formatDate(record.effectiveFrom)} – {record.effectiveTo ? formatDate(record.effectiveTo) : "open-ended"}
+                        {formatDate(record.effectiveFrom)} –{" "}
+                        {record.effectiveTo ? formatDate(record.effectiveTo) : L("open-ended", "खुली अवधि")}
                       </p>
-                      <p className="text-muted-foreground">Updated {formatDate(record.lastUpdatedAt)}</p>
+                      <p className="text-muted-foreground">
+                        {L("Updated", "अपडेट")} {formatDate(record.lastUpdatedAt)}
+                      </p>
                     </td>
                     <td className="px-4 py-3">
                       <div className="flex flex-wrap gap-1">
-                        <BoolBadge value={record.active} trueLabel="Active" falseLabel="Inactive" trueTone="green" falseTone="red" />
+                        <BoolBadge
+                          value={record.active}
+                          trueLabel={L("Active", "सक्रिय")}
+                          falseLabel={L("Inactive", "निष्क्रिय")}
+                          trueTone="green"
+                          falseTone="red"
+                        />
                         {record.isDemo ? (
                           <Badge size="sm" tone="amber">
-                            Demo
+                            {L("Demo", "डेमो")}
                           </Badge>
                         ) : null}
                       </div>
@@ -331,10 +350,10 @@ export function PricingPanel() {
                           setEditor({ mode: "edit", record });
                           setNotice(null);
                         }}
-                        aria-label={`Edit price for ${record.serviceName} at ${record.providerName}`}
+                        aria-label={`${L("Edit", "संपादित करें")} ${record.serviceName} — ${record.providerName}`}
                       >
                         <Pencil aria-hidden="true" />
-                        Edit
+                        {L("Edit", "संपादित करें")}
                       </Button>
                     </td>
                   </tr>
@@ -342,7 +361,7 @@ export function PricingPanel() {
               </tbody>
             </table>
           </TableRegion>
-          <Pagination meta={meta} onPage={setPage} disabled={loading} label="Price record pages" />
+          <Pagination meta={meta} onPage={setPage} disabled={loading} label={L("Price record pages", "दर रिकॉर्ड पृष्ठ")} />
         </>
       )}
     </div>
@@ -378,13 +397,14 @@ function PricingForm({
   mode: "create" | "edit";
   record?: AdminPricingRecord;
   providers: AdminProvider[];
-  services: Array<{ id: string; name: string }>;
+  services: Array<{ id: string; name: string; slug?: string }>;
   sources: Array<{ id: string; name: string }>;
   initialProviderId?: string;
   initialServiceId?: string;
   onSaved: (message: string) => void;
   onCancel: () => void;
 }) {
+  const { L, lang } = useLanguage();
   const [form, setForm] = useState<PricingFormState>(() =>
     record
       ? {
@@ -430,26 +450,26 @@ function PricingForm({
 
     const nextErrors: Record<string, string[]> = {};
     if (mode === "create") {
-      if (!form.providerId) nextErrors.providerId = ["Choose a provider."];
-      if (!form.serviceId) nextErrors.serviceId = ["Choose a service."];
+      if (!form.providerId) nextErrors.providerId = [L("Choose a provider.", "अस्पताल चुनें।")];
+      if (!form.serviceId) nextErrors.serviceId = [L("Choose a service.", "सेवा चुनें।")];
     }
-    if (!form.sourceId) nextErrors.sourceId = ["Choose a data source."];
+    if (!form.sourceId) nextErrors.sourceId = [L("Choose a data source.", "डेटा स्रोत चुनें।")];
     const min = Number(form.minPrice);
     const max = Number(form.maxPrice);
     if (form.minPrice.trim() === "" || !Number.isFinite(min) || !Number.isInteger(min) || min < 0) {
-      nextErrors.minPrice = ["Enter a whole-rupee minimum of 0 or more."];
+      nextErrors.minPrice = [L("Enter a whole-rupee minimum of 0 or more.", "0 या अधिक का पूर्ण रुपये न्यूनतम मान दर्ज करें।")];
     }
     if (form.maxPrice.trim() === "" || !Number.isFinite(max) || !Number.isInteger(max) || max < 0) {
-      nextErrors.maxPrice = ["Enter a whole-rupee maximum of 0 or more."];
+      nextErrors.maxPrice = [L("Enter a whole-rupee maximum of 0 or more.", "0 या अधिक का पूर्ण रुपये अधिकतम मान दर्ज करें।")];
     }
     if (!nextErrors.minPrice && !nextErrors.maxPrice && max < min) {
-      nextErrors.maxPrice = ["Maximum price must be at least the minimum price."];
+      nextErrors.maxPrice = [L("Maximum price must be at least the minimum price.", "अधिकतम दर न्यूनतम दर से कम नहीं हो सकती।")];
     }
     if (!/^\d{4}-\d{2}-\d{2}$/.test(form.effectiveFrom)) {
-      nextErrors.effectiveFrom = ["Choose the date this price takes effect."];
+      nextErrors.effectiveFrom = [L("Choose the date this price takes effect.", "इस दर के लागू होने की तारीख चुनें।")];
     }
     if (form.effectiveTo && form.effectiveTo < form.effectiveFrom) {
-      nextErrors.effectiveTo = ["End date must be on or after the start date."];
+      nextErrors.effectiveTo = [L("End date must be on or after the start date.", "समाप्ति तिथि आरंभ तिथि के बाद होनी चाहिए।")];
     }
     setErrors(nextErrors);
     if (Object.keys(nextErrors).length > 0) return;
@@ -478,7 +498,11 @@ function PricingForm({
       } else if (record) {
         await api.patch<AdminPricingRecord>(`/admin/pricing/${record.id}`, payload);
       }
-      onSaved(mode === "create" ? "Price record created." : "Price record updated.");
+      onSaved(
+        mode === "create"
+          ? L("Price record created.", "दर रिकॉर्ड जोड़ा गया।")
+          : L("Price record updated.", "दर रिकॉर्ड अपडेट किया गया।"),
+      );
     } catch (cause) {
       const fieldErrors = fieldErrorMap(cause);
       setErrors(fieldErrors);
@@ -494,17 +518,27 @@ function PricingForm({
 
   return (
     <AdminEditor
-      title={editing ? `Edit price — ${record.serviceName}` : "Add price record"}
+      title={
+        editing
+          ? `${L("Edit price", "दर संपादित करें")} — ${localizeServiceName(record.serviceName, undefined, lang)}`
+          : L("Add price record", "दर रिकॉर्ड जोड़ें")
+      }
       description={
         editing
-          ? "Update the indicative range, confidence, source or validity. The provider and service of an existing record cannot be changed — create a new record instead."
-          : "Price records feed the public cost estimator immediately. Use whole rupees; room category is optional for day-care or standard pricing."
+          ? L(
+              "Update the indicative range, confidence, source or validity. The provider and service of an existing record cannot be changed — create a new record instead.",
+              "अनुमानित सीमा, भरोसा, स्रोत या वैधता अपडेट करें। मौजूदा रिकॉर्ड का अस्पताल व सेवा नहीं बदली जा सकती।",
+            )
+          : L(
+              "Price records feed the public cost estimator immediately. Use whole rupees; room category is optional for day-care or standard pricing.",
+              "दर रिकॉर्ड तुरंत खर्च अनुमानक में जुड़ जाते हैं। पूर्ण रुपये दर्ज करें; डे-केयर या सामान्य दर के लिए कमरा श्रेणी वैकल्पिक है।",
+            )
       }
       onClose={onCancel}
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
         {formError ? (
-          <Callout tone="error" title="Could not save the price record">
+          <Callout tone="error" title={L("Could not save the price record", "दर रिकॉर्ड सहेजा नहीं जा सका")}>
             <p>{formError}</p>
           </Callout>
         ) : null}
@@ -512,34 +546,36 @@ function PricingForm({
         <div className="grid gap-4 sm:grid-cols-2">
           {editing ? (
             <>
-              <Field label="Provider">
+              <Field label={L("Provider", "अस्पताल")}>
                 {(control) => <Input {...control} value={record.providerName} readOnly disabled />}
               </Field>
-              <Field label="Service">
-                {(control) => <Input {...control} value={record.serviceName} readOnly disabled />}
+              <Field label={L("Service", "सेवा")}>
+                {(control) => (
+                  <Input {...control} value={localizeServiceName(record.serviceName, undefined, lang)} readOnly disabled />
+                )}
               </Field>
             </>
           ) : (
             <>
-              <Field label="Provider" required error={errors.providerId?.[0]}>
+              <Field label={L("Provider", "अस्पताल")} required error={errors.providerId?.[0]}>
                 {(control) => (
                   <Select {...control} value={form.providerId} onChange={(event) => set("providerId", event.target.value)}>
-                    <option value="">Choose a provider</option>
+                    <option value="">{L("Choose a provider", "अस्पताल चुनें")}</option>
                     {providers.map((provider) => (
                       <option key={provider.id} value={provider.id}>
-                        {provider.name} — {provider.city}
+                        {provider.name} — {localizeCity(provider.city, lang)}
                       </option>
                     ))}
                   </Select>
                 )}
               </Field>
-              <Field label="Service" required error={errors.serviceId?.[0]}>
+              <Field label={L("Service", "सेवा")} required error={errors.serviceId?.[0]}>
                 {(control) => (
                   <Select {...control} value={form.serviceId} onChange={(event) => set("serviceId", event.target.value)}>
-                    <option value="">Choose a service</option>
+                    <option value="">{L("Choose a service", "सेवा चुनें")}</option>
                     {services.map((service) => (
                       <option key={service.id} value={service.id}>
-                        {service.name}
+                        {localizeServiceName(service.name, service.slug, lang)}
                       </option>
                     ))}
                   </Select>
@@ -548,24 +584,31 @@ function PricingForm({
             </>
           )}
 
-          <Field label="Room category" error={errors.roomCategory?.[0]} hint="Leave as “No room category” for day-care, OPD or standard pricing.">
+          <Field
+            label={L("Room category", "कमरा श्रेणी")}
+            error={errors.roomCategory?.[0]}
+            hint={L(
+              "Leave as “No room category” for day-care, OPD or standard pricing.",
+              "डे-केयर, OPD या सामान्य दरों के लिए 'कोई कमरा श्रेणी नहीं' चुनें।",
+            )}
+          >
             {(control) => (
               <Select
                 {...control}
                 value={form.roomCategory}
                 onChange={(event) => set("roomCategory", event.target.value as "" | RoomCategory)}
               >
-                <option value="">No room category</option>
+                <option value="">{L("No room category", "कोई कमरा श्रेणी नहीं")}</option>
                 {ROOM_CATEGORIES.map((option) => (
                   <option key={option} value={option}>
-                    {ROOM_CATEGORY_LABELS[option]}
+                    {localizeRoomCategory(option, lang) || ROOM_CATEGORY_LABELS[option]}
                   </option>
                 ))}
               </Select>
             )}
           </Field>
 
-          <Field label="Confidence" required error={errors.confidence?.[0]}>
+          <Field label={L("Confidence", "भरोसा स्तर")} required error={errors.confidence?.[0]}>
             {(control) => (
               <Select
                 {...control}
@@ -574,14 +617,14 @@ function PricingForm({
               >
                 {PRICE_CONFIDENCES.map((option) => (
                   <option key={option} value={option}>
-                    {PRICE_CONFIDENCE_LABELS[option]}
+                    {localizeConfidence(option, lang) || PRICE_CONFIDENCE_LABELS[option]}
                   </option>
                 ))}
               </Select>
             )}
           </Field>
 
-          <Field label="Minimum price (₹)" required error={errors.minPrice?.[0]}>
+          <Field label={L("Minimum price (₹)", "न्यूनतम दर (₹)")} required error={errors.minPrice?.[0]}>
             {(control) => (
               <Input
                 {...control}
@@ -595,7 +638,7 @@ function PricingForm({
               />
             )}
           </Field>
-          <Field label="Maximum price (₹)" required error={errors.maxPrice?.[0]}>
+          <Field label={L("Maximum price (₹)", "अधिकतम दर (₹)")} required error={errors.maxPrice?.[0]}>
             {(control) => (
               <Input
                 {...control}
@@ -610,10 +653,10 @@ function PricingForm({
             )}
           </Field>
 
-          <Field label="Data source" required error={errors.sourceId?.[0]}>
+          <Field label={L("Data source", "डेटा स्रोत")} required error={errors.sourceId?.[0]}>
             {(control) => (
               <Select {...control} value={form.sourceId} onChange={(event) => set("sourceId", event.target.value)}>
-                <option value="">Choose a data source</option>
+                <option value="">{L("Choose a data source", "डेटा स्रोत चुनें")}</option>
                 {sources.map((source) => (
                   <option key={source.id} value={source.id}>
                     {source.name}
@@ -623,7 +666,7 @@ function PricingForm({
             )}
           </Field>
 
-          <Field label="Effective from" required error={errors.effectiveFrom?.[0]}>
+          <Field label={L("Effective from", "लागू तिथि (से)")} required error={errors.effectiveFrom?.[0]}>
             {(control) => (
               <Input
                 {...control}
@@ -633,7 +676,12 @@ function PricingForm({
               />
             )}
           </Field>
-          <Field label="Effective to" optionalLabel error={errors.effectiveTo?.[0]} hint="Leave blank for an open-ended price.">
+          <Field
+            label={L("Effective to", "वैध तिथि (तक)")}
+            optionalLabel
+            error={errors.effectiveTo?.[0]}
+            hint={L("Leave blank for an open-ended price.", "खुली अवधि के लिए खाली छोड़ें।")}
+          >
             {(control) => (
               <Input
                 {...control}
@@ -644,7 +692,7 @@ function PricingForm({
             )}
           </Field>
 
-          <Field label="Notes" optionalLabel error={errors.notes?.[0]} className="sm:col-span-2">
+          <Field label={L("Notes", "नोट्स")} optionalLabel error={errors.notes?.[0]} className="sm:col-span-2">
             {(control) => (
               <Textarea
                 {...control}
@@ -652,21 +700,32 @@ function PricingForm({
                 onChange={(event) => set("notes", event.target.value)}
                 rows={2}
                 maxLength={600}
-                placeholder="What is included or excluded in this price? Any caveats?"
+                placeholder={L(
+                  "What is included or excluded in this price? Any caveats?",
+                  "इस दर में क्या शामिल या बाहर है?",
+                )}
               />
             )}
           </Field>
         </div>
 
         <div className="flex flex-wrap gap-x-6 gap-y-2 rounded-xl border border-border bg-muted/30 p-3.5">
-          <Checkbox checked={form.active} onChange={(event) => set("active", event.target.checked)} label="Active (used by the estimator and search filters)" />
-          <Checkbox checked={form.isDemo} onChange={(event) => set("isDemo", event.target.checked)} label="Synthetic demo price (not a provider quote)" />
+          <Checkbox
+            checked={form.active}
+            onChange={(event) => set("active", event.target.checked)}
+            label={L("Active (used by the estimator and search filters)", "सक्रिय (अनुमानक और खोज में उपयोग होता है)")}
+          />
+          <Checkbox
+            checked={form.isDemo}
+            onChange={(event) => set("isDemo", event.target.checked)}
+            label={L("Synthetic demo price (not a provider quote)", "सिंथेटिक डेमो दर (अस्पताल कोट नहीं)")}
+          />
         </div>
 
         <FormActions
           saving={saving}
           onCancel={onCancel}
-          submitLabel={editing ? "Save changes" : "Create price record"}
+          submitLabel={editing ? L("Save changes", "बदलाव सहेजें") : L("Create price record", "दर रिकॉर्ड बनाएं")}
           icon={editing ? undefined : Plus}
         />
       </form>

@@ -47,7 +47,10 @@ export function HomeHeroCopy() {
       </div>
 
       <ul className="flex flex-wrap gap-x-5 gap-y-2 pt-1 text-sm text-ink-soft">
-        {["Live map-source search", "English & हिंदी", "No invented prices"].map((item) => (
+        {(lang === "hi"
+          ? ["लाइव मैप-स्रोत खोज", "English व हिंदी", "कोई मनगढ़ंत शुल्क नहीं"]
+          : ["Live map-source search", "English & हिंदी", "No invented prices"]
+        ).map((item) => (
           <li key={item} className="inline-flex items-center gap-1.5">
             <CheckCircle2 className="size-4 text-primary" aria-hidden="true" />
             {item}

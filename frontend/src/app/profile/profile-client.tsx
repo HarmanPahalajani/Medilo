@@ -9,9 +9,20 @@ import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/primitives";
 import { api } from "@/lib/api";
 import { useLanguage } from "@/lib/language-context";
+import { localizeCity } from "@/lib/localize-data";
+
+const RELATIONSHIP_HI: Record<string, string> = {
+  self: "स्वयं",
+  parent: "माता-पिता",
+  spouse: "जीवनसाथी",
+  child: "बच्चा",
+  sibling: "भाई-बहन",
+  other: "अन्य",
+};
 
 export function ProfileClient() {
-  const { lang } = useLanguage();
+  const { lang, L } = useLanguage();
+  const hi = lang === "hi";
   const [profiles, setProfiles] = useState<FamilyProfileDto[]>([]);
   const [kit, setKit] = useState<PreVisitKitResponse | null>(null);
   const [checkedItems, setCheckedItems] = useState<Record<string, boolean>>({});
@@ -131,7 +142,7 @@ export function ProfileClient() {
                   required
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  placeholder="e.g., Amma / Self"
+                  placeholder={L("e.g., Amma / Self", "उदा. माँ / स्वयं")}
                   className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm"
                 />
               </div>
@@ -139,7 +150,7 @@ export function ProfileClient() {
               <div className="grid gap-3 sm:grid-cols-3">
                 <div>
                   <label htmlFor="prof-rel" className="mb-1 block text-sm font-medium">
-                    Relationship
+                    {L("Relationship", "रिश्ता")}
                   </label>
                   <select
                     id="prof-rel"
@@ -147,17 +158,17 @@ export function ProfileClient() {
                     onChange={(e) => setRelationship(e.target.value)}
                     className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm"
                   >
-                    <option value="self">Self</option>
-                    <option value="parent">Parent</option>
-                    <option value="spouse">Spouse</option>
-                    <option value="child">Child</option>
-                    <option value="sibling">Sibling</option>
-                    <option value="other">Other</option>
+                    <option value="self">{L("Self", "स्वयं")}</option>
+                    <option value="parent">{L("Parent", "माता-पिता")}</option>
+                    <option value="spouse">{L("Spouse", "जीवनसाथी")}</option>
+                    <option value="child">{L("Child", "बच्चा")}</option>
+                    <option value="sibling">{L("Sibling", "भाई-बहन")}</option>
+                    <option value="other">{L("Other", "अन्य")}</option>
                   </select>
                 </div>
                 <div>
                   <label htmlFor="prof-age" className="mb-1 block text-sm font-medium">
-                    Age (years)
+                    {L("Age (years)", "आयु (वर्ष)")}
                   </label>
                   <input
                     id="prof-age"
@@ -172,7 +183,7 @@ export function ProfileClient() {
                 </div>
                 <div>
                   <label htmlFor="prof-city" className="mb-1 block text-sm font-medium">
-                    City
+                    {L("City", "शहर")}
                   </label>
                   <input
                     id="prof-city"
@@ -186,25 +197,25 @@ export function ProfileClient() {
               <div className="grid gap-3 sm:grid-cols-2">
                 <div>
                   <label htmlFor="prof-allergies" className="mb-1 block text-sm font-medium">
-                    Allergies (comma-separated)
+                    {L("Allergies (comma-separated)", "एलर्जी (कॉमा से अलग लिखें)")}
                   </label>
                   <input
                     id="prof-allergies"
                     value={allergies}
                     onChange={(e) => setAllergies(e.target.value)}
-                    placeholder="Penicillin, Dust"
+                    placeholder={L("Penicillin, Dust", "पेनिसिलिन, धूल")}
                     className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm"
                   />
                 </div>
                 <div>
                   <label htmlFor="prof-cond" className="mb-1 block text-sm font-medium">
-                    Conditions (comma-separated)
+                    {L("Conditions (comma-separated)", "बीमारियाँ (कॉमा से अलग लिखें)")}
                   </label>
                   <input
                     id="prof-cond"
                     value={conditions}
                     onChange={(e) => setConditions(e.target.value)}
-                    placeholder="Diabetes, BP"
+                    placeholder={L("Diabetes, BP", "शुगर, बीपी")}
                     className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm"
                   />
                 </div>
@@ -212,18 +223,20 @@ export function ProfileClient() {
 
               <Button type="submit" loading={saving}>
                 <Plus aria-hidden="true" />
-                {lang === "hi" ? "प्रोफ़ाइल सहेजें" : "Save profile"}
+                {L("Save profile", "प्रोफ़ाइल सहेजें")}
               </Button>
             </form>
 
             <div className="space-y-3 pt-2">
               <h3 className="text-sm font-semibold text-muted-foreground">
-                {lang === "hi" ? "सहेजी गई प्रोफ़ाइल" : "Saved profiles"} ({profiles.length})
+                {L("Saved profiles", "सहेजी गई प्रोफ़ाइल")} ({profiles.length})
               </h3>
               {loading ? (
-                <p className="text-sm text-muted-foreground">Loading profiles...</p>
+                <p className="text-sm text-muted-foreground">{L("Loading profiles…", "प्रोफ़ाइल लोड हो रही हैं…")}</p>
               ) : profiles.length === 0 ? (
-                <p className="text-sm text-muted-foreground">No family profiles added yet.</p>
+                <p className="text-sm text-muted-foreground">
+                  {L("No family profiles added yet.", "अभी कोई पारिवारिक प्रोफ़ाइल नहीं जोड़ी गई है।")}
+                </p>
               ) : (
                 <ul className="space-y-2.5">
                   {profiles.map((p) => (
@@ -234,19 +247,23 @@ export function ProfileClient() {
                       <div className="space-y-1">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="font-medium">{p.displayName}</span>
-                          <Badge tone="outline">{p.relationship}</Badge>
-                          {p.ageYears !== null && <Badge tone="neutral">{p.ageYears} yrs</Badge>}
-                          {p.isPrimary && <Badge tone="green">Primary</Badge>}
+                          <Badge tone="outline">
+                            {hi ? (RELATIONSHIP_HI[p.relationship] ?? p.relationship) : p.relationship}
+                          </Badge>
+                          {p.ageYears !== null && (
+                            <Badge tone="neutral">{hi ? `${p.ageYears} वर्ष` : `${p.ageYears} yrs`}</Badge>
+                          )}
+                          {p.isPrimary && <Badge tone="green">{L("Primary", "मुख्य")}</Badge>}
                         </div>
-                        {p.city && <p className="text-xs text-muted-foreground">{p.city}</p>}
+                        {p.city && <p className="text-xs text-muted-foreground">{localizeCity(p.city, lang)}</p>}
                         {p.allergies.length > 0 && (
                           <p className="text-xs text-muted-foreground">
-                            Allergies: {p.allergies.join(", ")}
+                            {L("Allergies:", "एलर्जी:")} {p.allergies.join(", ")}
                           </p>
                         )}
                         {p.chronicConditions.length > 0 && (
                           <p className="text-xs text-muted-foreground">
-                            Conditions: {p.chronicConditions.join(", ")}
+                            {L("Conditions:", "बीमारियाँ:")} {p.chronicConditions.join(", ")}
                           </p>
                         )}
                       </div>
@@ -254,7 +271,7 @@ export function ProfileClient() {
                         type="button"
                         variant="ghost"
                         size="icon"
-                        aria-label={`Delete ${p.displayName}`}
+                        aria-label={`${L("Delete", "हटाएं")} ${p.displayName}`}
                         onClick={() => void handleDelete(p.id)}
                       >
                         <Trash2 className="text-destructive" aria-hidden="true" />

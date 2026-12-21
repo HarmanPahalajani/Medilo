@@ -25,6 +25,8 @@ import { Callout, EmergencyCallout, MedicalDisclaimer } from "@/components/ui/ca
 import { Field, Textarea } from "@/components/ui/field";
 import { LoadingState, PageHeader } from "@/components/ui/primitives";
 import { api, ApiError, errorMessage, fieldErrorMap } from "@/lib/api";
+import { useLanguage } from "@/lib/language-context";
+import { localizeSpecialtyName } from "@/lib/localize-data";
 import { cn } from "@/lib/utils";
 
 type TabKey = "chat" | "guide";
@@ -88,13 +90,15 @@ function makeId(): string {
 /* ------------------------------ Chat tab ------------------------------ */
 
 function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
+  const { lang: globalLang, setLang: setGlobalLang, L } = useLanguage();
+  const hi = globalLang === "hi";
   const [status, setStatus] = useState<AssistantStatus | null>(null);
   const [statusLoading, setStatusLoading] = useState(true);
   const [statusError, setStatusError] = useState<string | null>(null);
   const [statusNonce, setStatusNonce] = useState(0);
 
   const [runtimeUnavailable, setRuntimeUnavailable] = useState<string | null>(null);
-  const [language, setLanguage] = useState<Language>("en");
+  const language: Language = globalLang;
   const [entries, setEntries] = useState<ChatEntry[]>([]);
   const [input, setInput] = useState("");
   const [pending, setPending] = useState(false);
@@ -173,7 +177,12 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
     const content = (raw ?? input).trim();
     if (!content || pending || unavailable) return;
     if (entries.length + 1 > MAX_MESSAGES) {
-      setChatError("This chat has reached the 12-message limit. Start a new chat to continue.");
+      setChatError(
+        L(
+          "This chat has reached the 12-message limit. Start a new chat to continue.",
+          "इस चैट में 12 संदेशों की सीमा पूरी हो गई है। आगे पूछने के लिए नई चैट शुरू करें।",
+        ),
+      );
       return;
     }
     const payload: ChatPayload = [
@@ -206,16 +215,23 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
   };
 
   if (statusLoading) {
-    return <LoadingState label="Checking whether the AI assistant is available…" />;
+    return (
+      <LoadingState
+        label={L(
+          "Checking whether the AI assistant is available…",
+          "जांचा जा रहा है कि एआई सहायक उपलब्ध है या नहीं…",
+        )}
+      />
+    );
   }
 
   if (statusError) {
     return (
-      <Callout tone="error" title="Could not check the assistant status">
+      <Callout tone="error" title={L("Could not check the assistant status", "सहायक की स्थिति नहीं जांच सके")}>
         <p>{statusError}</p>
         <Button variant="outline" size="sm" className="mt-1 self-start" onClick={() => setStatusNonce((v) => v + 1)}>
           <RotateCcw aria-hidden="true" />
-          Try again
+          {L("Try again", "पुनः प्रयास करें")}
         </Button>
       </Callout>
     );
@@ -224,15 +240,27 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
   if (unavailable) {
     return (
       <div className="space-y-5">
-        <Callout tone="warning" title="The AI assistant is not available in this environment" role="status">
+        <Callout
+          tone="warning"
+          title={L(
+            "The AI assistant is not available in this environment",
+            "इस वातावरण में एआई सहायक उपलब्ध नहीं है",
+          )}
+          role="status"
+        >
           <p>
             {runtimeUnavailable ??
               status?.message ??
-              "No AI provider is configured on the server. We will not simulate an AI answer."}
+              L(
+                "No AI provider is configured on the server. We will not simulate an AI answer.",
+                "सर्वर पर कोई एआई प्रदाता कॉन्फ़िगर नहीं है। हम नकली एआई उत्तर नहीं दिखाते।",
+              )}
           </p>
           <p>
-            Nothing here is broken: the pages below work right now without any AI key, and your question is
-            never answered with made-up AI text.
+            {L(
+              "Nothing here is broken: the pages below work right now without any AI key, and your question is never answered with made-up AI text.",
+              "यहाँ कुछ भी खराब नहीं है: नीचे दिए गए सभी विकल्प बिना किसी एआई कुंजी के काम करते हैं, और आपके सवाल का जवाब कभी भी मनगढ़ंत टेक्स्ट से नहीं दिया जाता।",
+            )}
           </p>
         </Callout>
 
@@ -241,47 +269,64 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
             <span className="flex size-10 items-center justify-center rounded-xl bg-sage text-primary">
               <Compass className="size-5" aria-hidden="true" />
             </span>
-            <h3 className="font-sans text-base font-semibold">Guided care finder</h3>
+            <h3 className="font-sans text-base font-semibold">{L("Guided care finder", "गाइडेड केयर फ़ाइंडर")}</h3>
             <p className="flex-1 text-sm leading-relaxed text-ink-soft">
-              A rule-based helper on this page. It suggests a specialty and practical next steps without any
-              AI.
+              {L(
+                "A rule-based helper on this page. It suggests a specialty and practical next steps without any AI.",
+                "इस पेज पर नियम-आधारित सहायक। यह बिना किसी एआई के उपयुक्त विशेषज्ञ और अगले कदम सुझाता है।",
+              )}
             </p>
             <Button variant="primary" size="sm" className="mt-1 self-start" onClick={onOpenGuide}>
               <Compass aria-hidden="true" />
-              Open guided care finder
+              {L("Open guided care finder", "गाइडेड केयर फ़ाइंडर खोलें")}
             </Button>
           </div>
           <div className="surface-card flex flex-col gap-2 p-5">
             <span className="flex size-10 items-center justify-center rounded-xl bg-sage text-primary">
               <Search className="size-5" aria-hidden="true" />
             </span>
-            <h3 className="font-sans text-base font-semibold">Provider search</h3>
+            <h3 className="font-sans text-base font-semibold">{L("Provider search", "अस्पताल खोज")}</h3>
             <p className="flex-1 text-sm leading-relaxed text-ink-soft">
-              Browse demo hospitals, clinics and diagnostic centres by city, specialty, service, cost or
-              distance.
+              {L(
+                "Browse hospitals, clinics and diagnostic centres by city, specialty, service, cost or distance.",
+                "शहर, विशेषज्ञता, सेवा, लागत या दूरी के आधार पर अस्पताल, क्लिनिक और जांच केंद्र खोजें।",
+              )}
             </p>
             <ButtonLink href="/providers" variant="outline" size="sm" className="mt-1 self-start">
-              Find care
+              {L("Find care", "अस्पताल खोजें")}
             </ButtonLink>
           </div>
           <div className="surface-card flex flex-col gap-2 p-5">
             <span className="flex size-10 items-center justify-center rounded-xl bg-sage text-primary">
               <Calculator className="size-5" aria-hidden="true" />
             </span>
-            <h3 className="font-sans text-base font-semibold">Cost estimator</h3>
+            <h3 className="font-sans text-base font-semibold">{L("Cost estimator", "खर्च अनुमान")}</h3>
             <p className="flex-1 text-sm leading-relaxed text-ink-soft">
-              See itemised indicative ranges for a treatment in your city, with confidence and sources.
+              {L(
+                "See itemised indicative ranges for a treatment in your city, with confidence and sources.",
+                "अपने शहर में किसी इलाज की आइटम-वार अनुमानित दरें, स्रोत और भरोसा स्तर के साथ देखें।",
+              )}
             </p>
             <ButtonLink href="/estimator" variant="outline" size="sm" className="mt-1 self-start">
-              Estimate a cost
+              {L("Estimate a cost", "खर्च जानें")}
             </ButtonLink>
           </div>
         </div>
 
         <p className="text-sm text-ink-soft">
-          To enable AI chat, an administrator needs to configure an OpenAI-compatible provider key on the
-          API server (<code className="rounded bg-muted px-1.5 py-0.5 text-xs">AI_API_KEY</code>). Emergency
-          symptoms are still answered with 108 guidance even when AI is off.
+          {hi ? (
+            <>
+              एआई चैट चालू करने के लिए व्यवस्थापक को API सर्वर पर{" "}
+              <code className="rounded bg-muted px-1.5 py-0.5 text-xs">AI_API_KEY</code> कॉन्फ़िगर करना होगा।
+              एआई बंद होने पर भी आपातकालीन लक्षणों पर 108 मार्गदर्शन तुरंत दिखाया जाता है।
+            </>
+          ) : (
+            <>
+              To enable AI chat, an administrator needs to configure an OpenAI-compatible provider key on the
+              API server (<code className="rounded bg-muted px-1.5 py-0.5 text-xs">AI_API_KEY</code>). Emergency
+              symptoms are still answered with 108 guidance even when AI is off.
+            </>
+          )}
         </p>
         <EmergencyCallout compact />
       </div>
@@ -295,7 +340,7 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone="green">
             <Sparkles aria-hidden="true" />
-            AI connected
+            {L("AI connected", "एआई जुड़ा है")}
           </Badge>
           {status?.provider ? (
             <span className="text-xs text-muted-foreground">
@@ -308,7 +353,7 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
           <div
             className="inline-flex items-center rounded-full border border-border bg-muted p-0.5"
             role="group"
-            aria-label="Response language"
+            aria-label={L("Response language", "उत्तर की भाषा")}
           >
             <Languages className="ml-2 size-3.5 text-muted-foreground" aria-hidden="true" />
             {(["en", "hi"] as const).map((option) => (
@@ -316,7 +361,7 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
                 key={option}
                 type="button"
                 aria-pressed={language === option}
-                onClick={() => setLanguage(option)}
+                onClick={() => setGlobalLang(option)}
                 className={cn(
                   "min-h-8 rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
                   language === option ? "bg-card text-primary shadow-sm" : "text-ink-soft hover:text-foreground",
@@ -328,7 +373,7 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
           </div>
           <Button variant="ghost" size="sm" onClick={startNewChat} disabled={pending || (entries.length === 0 && !chatError)}>
             <RotateCcw aria-hidden="true" />
-            New chat
+            {L("New chat", "नई चैट")}
           </Button>
         </div>
       </div>
@@ -383,7 +428,7 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
                     </div>
                     <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
                       <User className="size-4" aria-hidden="true" />
-                      <span className="sr-only">You</span>
+                      <span className="sr-only">{L("You", "आप")}</span>
                     </span>
                   </li>
                 ) : (
@@ -399,7 +444,7 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
                       ) : (
                         <Bot className="size-5" aria-hidden="true" />
                       )}
-                      <span className="sr-only">Assistant</span>
+                      <span className="sr-only">{L("Assistant", "सहायक")}</span>
                     </span>
                     <div
                       className={cn(
@@ -412,11 +457,11 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
                       <div className="mb-1.5 flex flex-wrap items-center gap-1.5">
                         {entry.mode === "safety" ? (
                           <Badge tone="red" size="sm">
-                            Emergency guidance
+                            {L("Emergency guidance", "आपातकालीन मार्गदर्शन")}
                           </Badge>
                         ) : (
                           <Badge tone="teal" size="sm">
-                            AI-generated · navigation help only
+                            {L("AI-generated · navigation help only", "एआई-जनित · केवल मार्गदर्शन")}
                           </Badge>
                         )}
                         {entry.mode === "safety" ? (
@@ -424,13 +469,15 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
                             href="tel:108"
                             className="text-xs font-bold text-destructive underline underline-offset-2"
                           >
-                            Call 108 now
+                            {L("Call 108 now", "अभी 108 पर कॉल करें")}
                           </a>
                         ) : null}
                       </div>
                       <p className="whitespace-pre-wrap break-words">{entry.content}</p>
                       <p className="mt-2 border-t border-border/70 pt-2 text-xs leading-relaxed text-muted-foreground">
-                        {AI_DISCLAIMER}
+                        {hi
+                          ? "एआई उत्तर केवल सामान्य मार्गदर्शन के लिए हैं — ये चिकित्सीय निदान, उपचार या डॉक्टर के परामर्श का विकल्प नहीं हैं।"
+                          : AI_DISCLAIMER}
                       </p>
                     </div>
                   </li>
@@ -443,7 +490,7 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
                   </span>
                   <div className="rounded-2xl rounded-tl-md border border-border bg-muted px-4 py-3 text-sm text-muted-foreground">
                     <span className="inline-flex items-center gap-1.5">
-                      <span className="animate-pulse-soft">Thinking…</span>
+                      <span className="animate-pulse-soft">{L("Thinking…", "सोच रहा हूँ…")}</span>
                     </span>
                   </div>
                 </li>
@@ -456,7 +503,7 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
         {/* Composer */}
         <div className="border-t border-border bg-muted/30 p-4 sm:p-5">
           {chatError ? (
-            <Callout tone="error" title="Your question was not answered" className="mb-3">
+            <Callout tone="error" title={L("Your question was not answered", "आपके सवाल का जवाब नहीं मिल सका")} className="mb-3">
               <p>{chatError}</p>
               {failedPayload ? (
                 <Button
@@ -467,24 +514,26 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
                   onClick={() => void sendPayload(failedPayload, language)}
                 >
                   <RotateCcw aria-hidden="true" />
-                  Try again
+                  {L("Try again", "पुनः प्रयास करें")}
                 </Button>
               ) : null}
             </Callout>
           ) : null}
 
           {limitReached ? (
-            <Callout tone="info" title="Message limit reached" className="mb-3">
+            <Callout tone="info" title={L("Message limit reached", "संदेश सीमा पूरी हुई")} className="mb-3">
               <p>
-                A chat can hold up to {MAX_MESSAGES} messages so each request stays focused. Start a new chat
-                to ask something else.
+                {L(
+                  `A chat can hold up to ${MAX_MESSAGES} messages so each request stays focused. Start a new chat to ask something else.`,
+                  `एक चैट में अधिकतम ${MAX_MESSAGES} संदेश रह सकते हैं। नया सवाल पूछने के लिए नई चैट शुरू करें।`,
+                )}
               </p>
             </Callout>
           ) : null}
 
           <form onSubmit={handleSubmit} className="space-y-2">
             <label htmlFor="assistant-input" className="sr-only">
-              {language === "en" ? "Your question" : "आपका सवाल"}
+              {L("Your question", "आपका सवाल")}
             </label>
             <Textarea
               id="assistant-input"
@@ -499,17 +548,21 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
             />
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs text-muted-foreground">
-                {entries.length} / {MAX_MESSAGES} messages · Enter to send, Shift+Enter for a new line
+                {hi
+                  ? `${entries.length} / ${MAX_MESSAGES} संदेश · भेजने के लिए Enter, नई लाइन के लिए Shift+Enter`
+                  : `${entries.length} / ${MAX_MESSAGES} messages · Enter to send, Shift+Enter for a new line`}
               </p>
               <Button type="submit" loading={pending} disabled={!input.trim() || limitReached}>
                 {pending ? null : <Send aria-hidden="true" />}
-                {pending ? "Waiting…" : text.send}
+                {pending ? L("Waiting…", "प्रतीक्षा करें…") : text.send}
               </Button>
             </div>
           </form>
           <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-            AI replies can be wrong or incomplete and are navigation help only — not medical advice. Chat is
-            not saved by Medilo.
+            {L(
+              "AI replies can be wrong or incomplete and are navigation help only — not medical advice. Chat is not saved by Medilo.",
+              "एआई उत्तर गलत या अधूरे हो सकते हैं और केवल मार्गदर्शन के लिए हैं — ये चिकित्सीय सलाह नहीं हैं। Medilo आपकी चैट सेव नहीं करता।",
+            )}
           </p>
         </div>
       </section>
@@ -522,6 +575,8 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
 /* --------------------------- Guided finder tab --------------------------- */
 
 function GuidePanel() {
+  const { lang, L } = useLanguage();
+  const hi = lang === "hi";
   const [query, setQuery] = useState("");
   const [fieldError, setFieldError] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -531,14 +586,19 @@ function GuidePanel() {
   const runGuide = async (raw: string) => {
     const text = raw.trim();
     if (text.length < 2) {
-      setFieldError("Describe what you need help with (at least 2 characters).");
+      setFieldError(
+        L(
+          "Describe what you need help with (at least 2 characters).",
+          "अपनी समस्या लिखें (कम से कम 2 अक्षर)।",
+        ),
+      );
       return;
     }
     setFieldError(null);
     setError(null);
     setLoading(true);
     try {
-      const response = await api.post<GuideResponse>("/guide", { query: text });
+      const response = await api.post<GuideResponse>("/guide", { query: text, language: lang });
       setResult(response.data);
     } catch (cause) {
       setResult(null);
@@ -558,20 +618,33 @@ function GuidePanel() {
 
   return (
     <div className="space-y-5">
-      <Callout tone="brand" title="No AI involved — this helper is rule-based" role="note">
+      <Callout
+        tone="brand"
+        title={L("No AI involved — this helper is rule-based", "बिना एआई के — यह नियम-आधारित सहायक है")}
+        role="note"
+      >
         <p>
-          The guided finder matches words in your question to a small list of specialties and gives
-          practical next steps. It works without any AI provider, does not remember your question, and
-          never diagnoses or prescribes.
+          {L(
+            "The guided finder matches words in your question to a small list of specialties and gives practical next steps. It works without any AI provider, does not remember your question, and never diagnoses or prescribes.",
+            "गाइडेड फ़ाइंडर आपके सवाल के शब्दों को चिकित्सा विशेषज्ञताओं की सूची से मिलाकर व्यावहारिक अगले कदम सुझाता है। यह बिना किसी एआई के काम करता है, आपका सवाल सेव नहीं करता और कभी भी निदान या दवा की सलाह नहीं देता।",
+          )}
         </p>
       </Callout>
 
-      <form onSubmit={handleSubmit} className="surface-card space-y-4 p-5 sm:p-6" aria-label="Guided care finder" noValidate>
+      <form
+        onSubmit={handleSubmit}
+        className="surface-card space-y-4 p-5 sm:p-6"
+        aria-label={L("Guided care finder", "गाइडेड केयर फ़ाइंडर")}
+        noValidate
+      >
         <Field
-          label="What do you need help with?"
+          label={L("What do you need help with?", "आपको किस बारे में मदद चाहिए?")}
           required
           error={fieldError ?? undefined}
-          hint="English or Hindi, up to 300 characters. For example: knee pain, child has fever, eye check-up, बुखार और खांसी."
+          hint={L(
+            "English or Hindi, up to 300 characters. For example: knee pain, child has fever, eye check-up, बुखार और खांसी.",
+            "हिंदी या अंग्रेज़ी में अधिकतम 300 अक्षर। उदाहरण: घुटने में दर्द, बच्चे को बुखार, आंखों की जांच।",
+          )}
         >
           {(control) => (
             <Textarea
@@ -581,7 +654,10 @@ function GuidePanel() {
                 setQuery(event.target.value);
                 if (fieldError) setFieldError(null);
               }}
-              placeholder="e.g. My father has knee pain and difficulty walking"
+              placeholder={L(
+                "e.g. My father has knee pain and difficulty walking",
+                "उदा. मेरे पिताजी को घुटनों में दर्द है और चलने में दिक्कत है",
+              )}
               maxLength={300}
               rows={2}
             />
@@ -589,7 +665,9 @@ function GuidePanel() {
         </Field>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Examples:</span>
+          <span className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+            {L("Examples:", "उदाहरण:")}
+          </span>
           {GUIDE_EXAMPLES.map((example) => (
             <button
               key={example}
@@ -608,30 +686,44 @@ function GuidePanel() {
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-xs leading-relaxed text-muted-foreground">
-            For emergencies, call{" "}
-            <a href="tel:108" className="font-semibold text-destructive underline underline-offset-2">
-              108
-            </a>{" "}
-            instead of using this form.
+            {hi ? (
+              <>
+                आपात स्थिति में इस फ़ॉर्म का उपयोग न करें — तुरंत{" "}
+                <a href="tel:108" className="font-semibold text-destructive underline underline-offset-2">
+                  108
+                </a>{" "}
+                पर कॉल करें।
+              </>
+            ) : (
+              <>
+                For emergencies, call{" "}
+                <a href="tel:108" className="font-semibold text-destructive underline underline-offset-2">
+                  108
+                </a>{" "}
+                instead of using this form.
+              </>
+            )}
           </p>
           <Button type="submit" loading={loading} disabled={!query.trim()}>
             {loading ? null : <Stethoscope aria-hidden="true" />}
-            Get guidance
+            {L("Get guidance", "मार्गदर्शन पाएं")}
           </Button>
         </div>
       </form>
 
       {error ? (
-        <Callout tone="error" title="Could not get guidance">
+        <Callout tone="error" title={L("Could not get guidance", "मार्गदर्शन नहीं मिल सका")}>
           <p>{error}</p>
           <Button variant="outline" size="sm" className="mt-1 self-start" onClick={() => void runGuide(query)}>
             <RotateCcw aria-hidden="true" />
-            Try again
+            {L("Try again", "पुनः प्रयास करें")}
           </Button>
         </Callout>
       ) : null}
 
-      {loading ? <LoadingState label="Matching your concern to a specialty…" /> : null}
+      {loading ? (
+        <LoadingState label={L("Matching your concern to a specialty…", "आपकी समस्या से उपयुक्त विशेषज्ञ मिलाया जा रहा है…")} />
+      ) : null}
 
       {!loading && result ? (
         <div className="space-y-5" aria-live="polite">
@@ -640,10 +732,10 @@ function GuidePanel() {
           <section className="surface-card space-y-4 p-5 sm:p-6" aria-labelledby="guide-match-heading">
             <div className="flex flex-wrap items-center gap-2">
               <h2 id="guide-match-heading" className="text-xl font-semibold">
-                Who might help
+                {L("Who might help", "किस विशेषज्ञ से मिलना चाहिए")}
               </h2>
               <Badge tone="neutral" size="sm">
-                Rule-based result
+                {L("Rule-based result", "नियम-आधारित परिणाम")}
               </Badge>
             </div>
             <ul className="grid gap-3">
@@ -655,7 +747,7 @@ function GuidePanel() {
                   <div className="space-y-1">
                     <p className="inline-flex items-center gap-2 font-sans text-base font-semibold text-foreground">
                       <Stethoscope className="size-4 text-primary" aria-hidden="true" />
-                      {match.name}
+                      {localizeSpecialtyName(match.name, lang)}
                     </p>
                     <p className="text-sm leading-relaxed text-ink-soft">{match.reason}</p>
                   </div>
@@ -666,7 +758,9 @@ function GuidePanel() {
                     className="shrink-0 self-start sm:self-center"
                   >
                     <Search aria-hidden="true" />
-                    Find {match.name} care
+                    {hi
+                      ? `${localizeSpecialtyName(match.name, lang)} देखें`
+                      : `Find ${match.name} care`}
                   </ButtonLink>
                 </li>
               ))}
@@ -677,7 +771,7 @@ function GuidePanel() {
             <section className="surface-card space-y-3 p-5 sm:p-6" aria-labelledby="guide-steps-heading">
               <h2 id="guide-steps-heading" className="flex items-center gap-2 font-sans text-base font-semibold">
                 <LifeBuoy className="size-4 text-primary" aria-hidden="true" />
-                Practical next steps
+                {L("Practical next steps", "व्यावहारिक अगले कदम")}
               </h2>
               <ol className="space-y-2.5 text-sm leading-relaxed text-ink-soft">
                 {result.steps.map((step, index) => (
@@ -695,23 +789,26 @@ function GuidePanel() {
               <div className="surface-card space-y-3 p-5 sm:p-6">
                 <h2 className="flex items-center gap-2 font-sans text-base font-semibold">
                   <Calculator className="size-4 text-primary" aria-hidden="true" />
-                  Keep going
+                  {L("Keep going", "आगे बढ़ें")}
                 </h2>
                 <p className="text-sm leading-relaxed text-ink-soft">
-                  Compare indicative costs, then shortlist providers and write down your questions.
+                  {L(
+                    "Compare indicative costs, then shortlist providers and write down your questions.",
+                    "अनुमानित खर्च की तुलना करें, अस्पतालों को शॉर्टलिस्ट करें और अपने सवाल लिख लें।",
+                  )}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   <ButtonLink href="/estimator" size="sm">
                     <Calculator aria-hidden="true" />
-                    Estimate a cost
+                    {L("Estimate a cost", "खर्च जानें")}
                   </ButtonLink>
                   <ButtonLink href="/providers" variant="outline" size="sm">
                     <Search aria-hidden="true" />
-                    Browse providers
+                    {L("Browse providers", "अस्पताल देखें")}
                   </ButtonLink>
                 </div>
               </div>
-              <Callout tone="brand" title="Guidance, not diagnosis" role="note">
+              <Callout tone="brand" title={L("Guidance, not diagnosis", "मार्गदर्शन, निदान नहीं")} role="note">
                 <p>{result.disclaimer}</p>
               </Callout>
             </div>
@@ -721,14 +818,22 @@ function GuidePanel() {
 
       {!loading && !result && !error ? (
         <section className="surface-card space-y-2 p-5 sm:p-6">
-          <h2 className="text-lg font-semibold">What you will get</h2>
+          <h2 className="text-lg font-semibold">{L("What you will get", "आपको क्या मिलेगा")}</h2>
           <ul className="grid gap-2 text-sm leading-relaxed text-ink-soft sm:grid-cols-2">
-            {[
-              "One to three specialties that may be relevant, with a plain-language reason for each.",
-              "A short list of practical next steps before you book or pay for anything.",
-              "Links to matching demo providers and the cost estimator.",
-              "Emergency warning and 108 guidance if your words suggest a possible emergency.",
-            ].map((item) => (
+            {(hi
+              ? [
+                  "1 से 3 संबंधित चिकित्सा विशेषज्ञताएं, सरल कारण सहित।",
+                  "बुकिंग या भुगतान से पहले व्यावहारिक अगले कदमों की छोटी सूची।",
+                  "मिलते-जुलते अस्पतालों और खर्च अनुमान के सीधे लिंक।",
+                  "यदि आपके शब्दों में आपातकालीन लक्षण दिखें, तो 108 चेतावनी तुरंत।",
+                ]
+              : [
+                  "One to three specialties that may be relevant, with a plain-language reason for each.",
+                  "A short list of practical next steps before you book or pay for anything.",
+                  "Links to matching demo providers and the cost estimator.",
+                  "Emergency warning and 108 guidance if your words suggest a possible emergency.",
+                ]
+            ).map((item) => (
               <li key={item} className="flex gap-2.5">
                 <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
                 {item}
@@ -738,16 +843,29 @@ function GuidePanel() {
         </section>
       ) : null}
 
-      <Callout tone="warning" title="Still not sure if it is urgent?" role="note">
+      <Callout tone="warning" title={L("Still not sure if it is urgent?", "क्या पता नहीं चल रहा कि स्थिति गंभीर है?")} role="note">
         <p className="flex items-start gap-2">
           <AlertTriangle className="mt-0.5 size-4 shrink-0 text-warning" aria-hidden="true" />
           <span>
-            If symptoms are sudden or severe — chest pain, breathing trouble, heavy bleeding, stroke signs,
-            fits or self-harm — call{" "}
-            <a href="tel:108" className="font-semibold text-destructive underline underline-offset-2">
-              108
-            </a>{" "}
-            or go to the nearest emergency department. Do not wait for an online answer.
+            {hi ? (
+              <>
+                यदि लक्षण अचानक या गंभीर हैं — सीने में दर्द, सांस लेने में तकलीफ, भारी रक्तस्राव, स्ट्रोक के
+                संकेत, दौरे या स्वयं को नुकसान पहुंचाना — तो तुरंत{" "}
+                <a href="tel:108" className="font-semibold text-destructive underline underline-offset-2">
+                  108
+                </a>{" "}
+                पर कॉल करें या नज़दीकी इमरजेंसी विभाग जाएं। ऑनलाइन जवाब का इंतज़ार न करें।
+              </>
+            ) : (
+              <>
+                If symptoms are sudden or severe — chest pain, breathing trouble, heavy bleeding, stroke signs,
+                fits or self-harm — call{" "}
+                <a href="tel:108" className="font-semibold text-destructive underline underline-offset-2">
+                  108
+                </a>{" "}
+                or go to the nearest emergency department. Do not wait for an online answer.
+              </>
+            )}
           </span>
         </p>
       </Callout>
@@ -758,6 +876,7 @@ function GuidePanel() {
 /* -------------------------------- Page -------------------------------- */
 
 export function AssistantClient({ initialTab }: { initialTab: TabKey }) {
+  const { L } = useLanguage();
   const [tab, setTab] = useState<TabKey>(initialTab);
 
   const selectTab = (next: TabKey) => {
@@ -766,16 +885,19 @@ export function AssistantClient({ initialTab }: { initialTab: TabKey }) {
   };
 
   const tabs: Array<{ key: TabKey; label: string; icon: typeof Bot }> = [
-    { key: "chat", label: "AI assistant", icon: Bot },
-    { key: "guide", label: "Guided care finder", icon: Compass },
+    { key: "chat", label: L("AI assistant", "एआई सहायक"), icon: Bot },
+    { key: "guide", label: L("Guided care finder", "गाइडेड केयर फ़ाइंडर"), icon: Compass },
   ];
 
   return (
     <div className="page-shell space-y-7">
       <PageHeader
-        eyebrow="Assistant & care guide"
-        title="A calm place to ask what to do next"
-        description="Use the AI assistant when it is configured, or the rule-based guided finder that always works. Both help you decide which kind of care to look for and what to ask — neither diagnoses or prescribes."
+        eyebrow={L("Assistant & care guide", "सहायक और देखभाल गाइड")}
+        title={L("A calm place to ask what to do next", "आगे क्या करें — शांति से पूछने की जगह")}
+        description={L(
+          "Use the AI assistant when it is configured, or the rule-based guided finder that always works. Both help you decide which kind of care to look for and what to ask — neither diagnoses or prescribes.",
+          "जब एआई सहायक उपलब्ध हो तो उसका उपयोग करें, या नियम-आधारित गाइडेड फ़ाइंडर का जो हमेशा काम करता है। दोनों केवल सही देखभाल चुनने और सवाल पूछने में मदद करते हैं — कोई भी निदान या दवा की सलाह नहीं देता।",
+        )}
       />
 
       <EmergencyCallout compact />
@@ -783,7 +905,7 @@ export function AssistantClient({ initialTab }: { initialTab: TabKey }) {
       <div className="space-y-5">
         <div
           role="tablist"
-          aria-label="Assistant modes"
+          aria-label={L("Assistant modes", "सहायक मोड")}
           className="inline-flex w-full flex-wrap gap-1 rounded-2xl border border-border bg-muted p-1 sm:w-auto"
         >
           {tabs.map((item) => {
@@ -807,7 +929,7 @@ export function AssistantClient({ initialTab }: { initialTab: TabKey }) {
                 {item.label}
                 {item.key === "guide" ? (
                   <Badge tone="teal" size="sm" className="ml-1 hidden sm:inline-flex">
-                    No AI needed
+                    {L("No AI needed", "बिना एआई")}
                   </Badge>
                 ) : null}
               </button>
@@ -834,13 +956,16 @@ export function AssistantClient({ initialTab }: { initialTab: TabKey }) {
         <MedicalDisclaimer />
         <div className="grid gap-3 sm:grid-cols-[1fr_auto] sm:items-center">
           <p className="text-sm leading-relaxed text-ink-soft">
-            <strong className="font-semibold text-foreground">How the assistant stays honest:</strong> AI
-            replies only appear when a provider is configured on the server; otherwise the page says the
-            assistant is unavailable. Emergency phrases always return 108 guidance. Chats are not stored,
-            and the server logs never include your message text.
+            <strong className="font-semibold text-foreground">
+              {L("How the assistant stays honest:", "सहायक की पारदर्शिता:")}
+            </strong>{" "}
+            {L(
+              "AI replies only appear when a provider is configured on the server; otherwise the page says the assistant is unavailable. Emergency phrases always return 108 guidance. Chats are not stored, and the server logs never include your message text.",
+              "एआई उत्तर तभी दिखते हैं जब सर्वर पर प्रदाता कॉन्फ़िगर हो; अन्यथा पृष्ठ स्पष्ट रूप से अनुपलब्धता बताता है। आपातकालीन शब्दों पर हमेशा 108 मार्गदर्शन दिया जाता है। चैट सेव नहीं की जाती।",
+            )}
           </p>
           <ButtonLink href="/privacy" variant="outline" size="sm" className="justify-self-start sm:justify-self-end">
-            Privacy &amp; data
+            {L("Privacy & data", "गोपनीयता और डेटा")}
           </ButtonLink>
         </div>
       </div>

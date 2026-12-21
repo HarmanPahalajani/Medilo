@@ -3,7 +3,12 @@ import type {
   AssistantStatus,
   AssistantRequestInput,
 } from "@medilo/shared";
-import { AI_DISCLAIMER, EMERGENCY_NOTICE } from "@medilo/shared";
+import {
+  AI_DISCLAIMER,
+  AI_DISCLAIMER_HI,
+  EMERGENCY_NOTICE,
+  EMERGENCY_NOTICE_HI,
+} from "@medilo/shared";
 import type { AppConfig } from "../config/env";
 import { AppError } from "../lib/errors";
 import { detectEmergency } from "./navigationGuide";
@@ -134,12 +139,15 @@ export function createAssistantService(config: AppConfig): AssistantService {
       const latestUserMessage =
         [...input.messages].reverse().find((message) => message.role === "user")?.content ?? "";
 
+      const hi = input.language === "hi";
+      const disclaimer = hi ? AI_DISCLAIMER_HI : AI_DISCLAIMER;
+
       if (detectEmergency(latestUserMessage)) {
         return {
-          answer: EMERGENCY_NOTICE,
+          answer: hi ? EMERGENCY_NOTICE_HI : EMERGENCY_NOTICE,
           mode: "safety",
           provider: null,
-          disclaimer: AI_DISCLAIMER,
+          disclaimer,
           emergencyNotice: true,
           language: input.language,
         };
@@ -149,7 +157,9 @@ export function createAssistantService(config: AppConfig): AssistantService {
         throw new AppError(
           503,
           "ASSISTANT_UNAVAILABLE",
-          "The AI assistant is not configured. Use the guided specialty finder or browse providers instead.",
+          hi
+            ? "AI सहायक इस समय कॉन्फ़िगर नहीं है। कृपया मार्गदर्शक सेवा या अस्पताल खोज का उपयोग करें।"
+            : "The AI assistant is not configured. Use the guided specialty finder or browse providers instead.",
           { mode: "unavailable" },
         );
       }
@@ -160,15 +170,21 @@ export function createAssistantService(config: AppConfig): AssistantService {
         throw new AppError(
           429,
           "AI_DAILY_QUOTA_REACHED",
-          "Daily AI assistant limit reached. Use the offline guided specialty finder or cost estimator right below.",
+          hi
+            ? "दैनिक AI सहायक सीमा पूरी हो गई है। कृपया नीचे दिए गए मार्गदर्शक या खर्च अनुमानक का उपयोग करें।"
+            : "Daily AI assistant limit reached. Use the offline guided specialty finder or cost estimator right below.",
         );
       }
 
       globalDailyCount += 1;
       ipDailyCounts.set(clientIp, ipCount + 1);
 
+      const languageRule = hi
+        ? "\n\nCRITICAL: The user's interface language is Hindi. Reply strictly in clear, simple Hindi (Devanagari script)."
+        : "\n\nReply in clear, simple English unless the user explicitly writes in Hindi.";
+
       const messages: ChatMessage[] = [
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: `${SYSTEM_PROMPT}${languageRule}` },
         ...input.messages.map((message) => ({
           role: message.role,
           content: message.content,
@@ -180,7 +196,7 @@ export function createAssistantService(config: AppConfig): AssistantService {
         answer,
         mode: "ai",
         provider: provider.name,
-        disclaimer: AI_DISCLAIMER,
+        disclaimer,
         emergencyNotice: false,
         language: input.language,
       };

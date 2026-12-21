@@ -17,10 +17,29 @@ export const colors = {
   danger: "#B3261E",
   dangerSoft: "#FDF0EE",
   dangerText: "#6E160F",
+  dangerInk: "#6E160F",
   dangerBorder: "rgba(179, 38, 30, 0.28)",
   success: "#0B4D36",
   successSoft: "#E6F4EE",
   warning: "#6B3F04",
   warningSoft: "#FDF4E2",
   white: "#FFFFFF",
+} as const;
+
+export const space = {
+  1: 4,
+  2: 8,
+  3: 12,
+  4: 16,
+  6: 24,
+  8: 32,
+  12: 48,
+  16: 64,
+} as const;
+
+export const radius = {
+  sm: 8,
+  md: 12,
+  lg: 16,
+  full: 9999,
 } as const;

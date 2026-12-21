@@ -41,7 +41,9 @@ export function MobileBottomNav() {
     { href: "/saved-providers", label: lang === "hi" ? "सहेजे अस्पताल" : "Saved hospitals" },
     { href: "/profile", label: lang === "hi" ? "परिवार प्रोफ़ाइल" : "Family profiles" },
     { href: "/privacy", label: lang === "hi" ? "गोपनीयता व डेटा" : "Privacy & data" },
-    ...(user?.role === "admin" ? [{ href: "/admin", label: "Admin console" }] : []),
+    ...(user?.role === "admin"
+      ? [{ href: "/admin", label: lang === "hi" ? "एडमिन" : "Admin console" }]
+      : []),
   ];
 
   return (

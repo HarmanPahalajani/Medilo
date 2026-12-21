@@ -25,12 +25,27 @@ import { Callout, MedicalDisclaimer } from "@/components/ui/callout";
 import { EmptyState, LoadingState, SectionHeading } from "@/components/ui/primitives";
 import { api, ApiError, errorMessage, fieldErrorMap, isAbortError } from "@/lib/api";
 import { useAuth } from "@/lib/auth-context";
+import { useLanguage } from "@/lib/language-context";
+import {
+  localizeCity,
+  localizeConfidence,
+  localizeFreshness,
+  localizeProviderType,
+  localizeRoomCategory,
+  localizeServiceCategory,
+  localizeServiceDesc,
+  localizeServiceName,
+  localizeSpecialtyName,
+  localizeState,
+} from "@/lib/localize-data";
 import { formatDate, formatDateTime, formatInrRange, freshnessLabel } from "@/lib/format";
 import { LeafletMap } from "@/components/leaflet-map";
 import { directionsUrl } from "@/lib/map";
 
 export function ProviderDetailClient({ slug }: { slug: string }) {
   const { user, loading: authLoading } = useAuth();
+  const { lang, L } = useLanguage();
+  const hi = lang === "hi";
   const [provider, setProvider] = useState<ProviderDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<{ message: string; notFound: boolean } | null>(null);
@@ -102,19 +117,23 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
         : await api.post<SavedProviderDto[]>("/saved-providers", { providerId: provider.id });
       const nowSaved = result.data.some((item) => item.providerId === provider.id);
       setSaved(nowSaved);
-      setSaveNote(nowSaved ? "Saved to your providers." : "Removed from your saved providers.");
+      setSaveNote(
+        nowSaved
+          ? L("Saved to your providers.", "आपके पसंदीदा अस्पतालों में सेव किया गया।")
+          : L("Removed from your saved providers.", "सेव किए गए अस्पतालों से हटाया गया।"),
+      );
     } catch (cause) {
       const fieldErrors = fieldErrorMap(cause);
       setSaveError(Object.values(fieldErrors)[0]?.[0] ?? errorMessage(cause));
     } finally {
       setSaving(false);
     }
-  }, [provider, user, saved]);
+  }, [provider, user, saved, L]);
 
   if (loading) {
     return (
       <div className="page-shell">
-        <LoadingState label="Loading provider details…" />
+        <LoadingState label={L("Loading provider details…", "अस्पताल/प्रदाता का विवरण लोड हो रहा है…")} />
       </div>
     );
   }
@@ -127,20 +146,23 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
           className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline"
         >
           <ArrowLeft className="size-4" aria-hidden="true" />
-          Back to provider search
+          {L("Back to provider search", "अस्पताल खोज पर वापस जाएं")}
         </Link>
         {error.notFound ? (
           <EmptyState
             icon={SearchX}
-            title="Provider not found"
-            description="This listing may have been removed, renamed or deactivated by an administrator."
-            action={<ButtonLink href="/providers">Browse other providers</ButtonLink>}
+            title={L("Provider not found", "अस्पताल/प्रदाता नहीं मिला")}
+            description={L(
+              "This listing may have been removed, renamed or deactivated by an administrator.",
+              "यह सूची हटाई गई हो सकती है, इसका नाम बदला गया हो सकता है या व्यवस्थापक द्वारा बंद की गई हो सकती है।",
+            )}
+            action={<ButtonLink href="/providers">{L("Browse other providers", "अन्य अस्पताल देखें")}</ButtonLink>}
           />
         ) : (
-          <Callout tone="error" title="Could not load this provider">
+          <Callout tone="error" title={L("Could not load this provider", "यह विवरण लोड नहीं हो सका")}>
             <p>{error.message}</p>
             <Button variant="outline" size="sm" className="mt-1 self-start" onClick={() => setNonce((value) => value + 1)}>
-              Try again
+              {L("Try again", "पुनः प्रयास करें")}
             </Button>
           </Callout>
         )}
@@ -160,7 +182,7 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
         className="inline-flex items-center gap-1.5 rounded-sm text-sm font-medium text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
       >
         <ArrowLeft className="size-4" aria-hidden="true" />
-        Back to provider search
+        {L("Back to provider search", "अस्पताल खोज पर वापस जाएं")}
       </Link>
 
       {/* Header card */}
@@ -169,24 +191,18 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
           <div className="max-w-3xl space-y-3">
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge tone="teal">
-                {provider.type === "diagnostic_center"
-                  ? "Diagnostic centre"
-                  : provider.type === "doctor"
-                    ? "Doctor"
-                    : provider.type === "clinic"
-                      ? "Clinic"
-                      : "Hospital"}
+                {localizeProviderType(provider.type, lang)}
               </Badge>
               {provider.dataSource.name === "OpenStreetMap" ? (
-                <Badge tone="outline">OpenStreetMap listing</Badge>
+                <Badge tone="outline">{L("OpenStreetMap listing", "OpenStreetMap सूची")}</Badge>
               ) : null}
               {!provider.isDemo && provider.verified ? (
                 <Badge tone="green">
                   <BadgeCheck aria-hidden="true" />
-                  Verified listing
+                  {L("Verified listing", "सत्यापित सूची")}
                 </Badge>
               ) : !provider.isDemo ? (
-                <Badge tone="outline">Not verified by Medilo</Badge>
+                <Badge tone="outline">{L("Not verified by Medilo", "Medilo द्वारा असत्यापित")}</Badge>
               ) : null}
             </div>
             <h1 className="text-3xl font-semibold sm:text-4xl">{provider.name}</h1>
@@ -195,11 +211,11 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
               <div className="flex flex-wrap items-center gap-1.5 pt-1">
                 <span className="mr-1 inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">
                   <Stethoscope className="size-3.5" aria-hidden="true" />
-                  Specialties
+                  {L("Specialties", "विशेषज्ञताएं")}
                 </span>
                 {provider.specialties.map((specialty) => (
                   <Badge key={specialty.id} tone="outline">
-                    {specialty.name}
+                    {localizeSpecialtyName(specialty.name, lang)}
                   </Badge>
                 ))}
               </div>
@@ -221,12 +237,14 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
                 ) : (
                   <Bookmark aria-hidden="true" />
                 )}
-                {saved ? "Saved to my providers" : "Save provider"}
+                {saved
+                  ? L("Saved to my providers", "मेरे पसंदीदा में सेव है")
+                  : L("Save provider", "अस्पताल सेव करें")}
               </Button>
             ) : (
               <ButtonLink href={loginHref} variant="outline">
                 <Bookmark aria-hidden="true" />
-                Sign in to save
+                {L("Sign in to save", "सेव करने के लिए लॉग इन करें")}
               </ButtonLink>
             )}
             <ButtonLink
@@ -236,7 +254,9 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
               className="justify-center"
             >
               <Calculator aria-hidden="true" />
-              Compare costs in {provider.city}
+              {hi
+                ? `${localizeCity(provider.city, lang)} में खर्च तुलना करें`
+                : `Compare costs in ${provider.city}`}
             </ButtonLink>
             <p aria-live="polite" className="min-h-5 text-center text-xs text-muted-foreground">
               {saveNote ? <span className="font-medium text-success">{saveNote}</span> : null}
@@ -253,23 +273,23 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
           <div className="flex gap-2.5">
             <MapPin className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Address</dt>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{L("Address", "पता")}</dt>
               <dd className="mt-0.5 text-foreground">
                 {[
                   provider.addressLine,
-                  provider.city,
-                  provider.state,
+                  localizeCity(provider.city, lang),
+                  localizeState(provider.state, lang),
                   provider.pincode,
                 ]
                   .filter(Boolean)
-                  .join(", ") || "Address not published by the source"}
+                  .join(", ") || L("Address not published by the source", "स्रोत द्वारा पता प्रकाशित नहीं किया गया")}
               </dd>
             </div>
           </div>
           <div className="flex gap-2.5">
             <Phone className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Phone</dt>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{L("Phone", "फ़ोन")}</dt>
               <dd className="mt-0.5">
                 {provider.phone ? (
                   <a
@@ -279,7 +299,7 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
                     {provider.phone}
                   </a>
                 ) : (
-                  <span className="text-muted-foreground">Not listed</span>
+                  <span className="text-muted-foreground">{L("Not listed", "दर्ज नहीं")}</span>
                 )}
               </dd>
             </div>
@@ -287,7 +307,7 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
           <div className="flex gap-2.5">
             <Globe className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
             <div className="min-w-0">
-              <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Website</dt>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{L("Website", "वेबसाइट")}</dt>
               <dd className="mt-0.5">
                 {provider.website ? (
                   <a
@@ -300,7 +320,7 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
                     <ExternalLink className="size-3.5 shrink-0" aria-hidden="true" />
                   </a>
                 ) : (
-                  <span className="text-muted-foreground">Not listed</span>
+                  <span className="text-muted-foreground">{L("Not listed", "दर्ज नहीं")}</span>
                 )}
               </dd>
             </div>
@@ -309,27 +329,29 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
             <Clock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
             <div>
               <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                Opening hours
+                {L("Opening hours", "खुलने का समय")}
               </dt>
               <dd className="mt-0.5 text-foreground">
-                {provider.openingHours || "Not listed by the source"}
+                {provider.openingHours || L("Not listed by the source", "स्रोत में समय दर्ज नहीं है")}
               </dd>
             </div>
           </div>
           <div className="flex gap-2.5">
             <Clock className="mt-0.5 size-4 shrink-0 text-primary" aria-hidden="true" />
             <div>
-              <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">Price freshness</dt>
+              <dt className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">{L("Price freshness", "दर अपडेट स्थिति")}</dt>
               <dd className="mt-0.5 text-foreground">
                 {provider.lastUpdatedAt ? (
                   <>
-                    {freshnessLabel(provider.lastUpdatedAt)}
+                    {localizeFreshness(freshnessLabel(provider.lastUpdatedAt), lang)}
                     <span className="block text-xs text-muted-foreground">
-                      Latest of {provider.pricingCount} active price record{provider.pricingCount === 1 ? "" : "s"}
+                      {hi
+                        ? `${provider.pricingCount} सक्रिय मूल्य रिकॉर्ड में से नवीनतम`
+                        : `Latest of ${provider.pricingCount} active price record${provider.pricingCount === 1 ? "" : "s"}`}
                     </span>
                   </>
                 ) : (
-                  "No verified price data is available"
+                  L("No verified price data is available", "कोई सत्यापित मूल्य डेटा उपलब्ध नहीं है")
                 )}
               </dd>
             </div>
@@ -337,11 +359,17 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
         </dl>
       </section>
 
-      <Callout tone="info" title={`Source: ${provider.dataSource.name}`}>
+      <Callout tone="info" title={hi ? `स्रोत: ${provider.dataSource.name}` : `Source: ${provider.dataSource.name}`}>
         <p>
           {provider.dataSource.name === "OpenStreetMap"
-            ? "This community-mapped listing has not been independently verified. Confirm the facility, contact details, services, hours, and prices directly before making a decision."
-            : "This directory entry is maintained by Medilo. Confirm current details and prices directly with the facility."}{" "}
+            ? L(
+                "This community-mapped listing has not been independently verified. Confirm the facility, contact details, services, hours, and prices directly before making a decision.",
+                "यह सामुदायिक मानचित्र सूची स्वतंत्र रूप से सत्यापित नहीं है। कोई भी निर्णय लेने से पहले अस्पताल, संपर्क जानकारी, सेवाओं, समय और शुल्क की सीधे पुष्टि करें।",
+              )
+            : L(
+                "This directory entry is maintained by Medilo. Confirm current details and prices directly with the facility.",
+                "यह निर्देशिका सूची Medilo द्वारा संभाली जाती है। कृपया वर्तमान विवरण और शुल्क की सीधे अस्पताल से पुष्टि करें।",
+              )}{" "}
           {provider.dataSource.url ? (
             <a
               href={provider.dataSource.url}
@@ -349,31 +377,41 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
               rel="noreferrer"
               className="font-semibold underline underline-offset-2"
             >
-              View source record
+              {L("View source record", "स्रोत रिकॉर्ड देखें")}
             </a>
           ) : null}
           {provider.dataSource.updatedAt
-            ? ` Source record last edited ${formatDateTime(provider.dataSource.updatedAt)}.`
+            ? hi
+              ? ` स्रोत रिकॉर्ड अंतिम बार ${formatDateTime(provider.dataSource.updatedAt)} को संपादित किया गया।`
+              : ` Source record last edited ${formatDateTime(provider.dataSource.updatedAt)}.`
             : provider.dataSource.syncedAt
-              ? ` Last synced ${formatDateTime(provider.dataSource.syncedAt)}.`
+              ? hi
+                ? ` अंतिम सिंक ${formatDateTime(provider.dataSource.syncedAt)}।`
+                : ` Last synced ${formatDateTime(provider.dataSource.syncedAt)}.`
               : ""}
         </p>
       </Callout>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-start">
         {/* Services & pricing */}
-        <section aria-label="Services and indicative prices" className="space-y-4">
+        <section aria-label={L("Services and indicative prices", "सेवाएं और अनुमानित दरें")} className="space-y-4">
           <SectionHeading
-            title="Services and indicative prices"
-            description="Only currently active price records are shown. Every range lists its source, effective dates, freshness and confidence."
+            title={L("Services and indicative prices", "सेवाएं और अनुमानित दरें")}
+            description={L(
+              "Only currently active price records are shown. Every range lists its source, effective dates, freshness and confidence.",
+              "केवल वर्तमान में सक्रिय मूल्य रिकॉर्ड दिखाए जाते हैं। हर सीमा के साथ उसका स्रोत, लागू तिथियां, अपडेट स्थिति और भरोसा स्तर दिया गया है।",
+            )}
             className="max-w-none"
           />
 
           {provider.services.length === 0 ? (
             <EmptyState
               icon={Stethoscope}
-              title="No source-backed services listed"
-              description="The live listing does not publish services or verified prices. Contact the facility to confirm what it offers."
+              title={L("No source-backed services listed", "कोई स्रोत-आधारित सेवा सूचीबद्ध नहीं")}
+              description={L(
+                "The live listing does not publish services or verified prices. Contact the facility to confirm what it offers.",
+                "इस लाइव सूची में सेवाओं या सत्यापित दरों की जानकारी उपलब्ध नहीं है। उपलब्ध सेवाओं के लिए सीधे अस्पताल से संपर्क करें।",
+              )}
             />
           ) : (
             <div className="space-y-4">
@@ -382,17 +420,23 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
                   <div className="flex flex-col gap-3 border-b border-border bg-muted/40 p-5 sm:flex-row sm:items-start sm:justify-between">
                     <div className="space-y-1.5">
                       <div className="flex flex-wrap items-center gap-2">
-                        <h3 className="font-sans text-lg font-semibold text-foreground">{entry.service.name}</h3>
+                        <h3 className="font-sans text-lg font-semibold text-foreground">
+                          {localizeServiceName(entry.service.name, entry.service.slug, lang)}
+                        </h3>
                         <Badge tone="neutral" size="sm">
-                          {SERVICE_CATEGORY_LABELS[entry.service.category] ?? entry.service.category}
+                          {hi
+                            ? localizeServiceCategory(entry.service.category, lang)
+                            : SERVICE_CATEGORY_LABELS[entry.service.category] ?? entry.service.category}
                         </Badge>
                         {entry.service.isDemo ? (
                           <Badge tone="amber" size="sm">
-                            Demo data
+                            {L("Demo data", "डेमो डेटा")}
                           </Badge>
                         ) : null}
                       </div>
-                      <p className="max-w-2xl text-sm leading-relaxed text-ink-soft">{entry.service.description}</p>
+                      <p className="max-w-2xl text-sm leading-relaxed text-ink-soft">
+                        {localizeServiceDesc(entry.service.description, entry.service.slug, lang)}
+                      </p>
                     </div>
                     <ButtonLink
                       href={`/estimator?serviceId=${entry.service.id}&city=${encodeURIComponent(provider.city)}&providerType=${provider.type}&providerIds=${provider.id}`}
@@ -401,13 +445,16 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
                       className="shrink-0 self-start"
                     >
                       <Calculator aria-hidden="true" />
-                      Estimate this treatment
+                      {L("Estimate this treatment", "इस इलाज का खर्च अनुमान")}
                     </ButtonLink>
                   </div>
 
                   {entry.pricing.length === 0 ? (
                     <div className="p-5 text-sm text-muted-foreground">
-                      No active price data for this service yet. Ask the provider for a written estimate.
+                      {L(
+                        "No active price data for this service yet. Ask the provider for a written estimate.",
+                        "इस सेवा के लिए अभी कोई सक्रिय मूल्य डेटा उपलब्ध नहीं है। अस्पताल से लिखित अनुमान मांगें।",
+                      )}
                     </div>
                   ) : (
                     <ul className="divide-y divide-border">
@@ -428,54 +475,58 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
                                 }
                                 size="sm"
                               >
-                                {record.confidence} confidence
+                                {localizeConfidence(record.confidence, lang)}
                               </Badge>
                               {record.roomCategory ? (
                                 <Badge tone="neutral" size="sm">
-                                  {ROOM_CATEGORY_LABELS[record.roomCategory]}
+                                  {hi
+                                    ? localizeRoomCategory(record.roomCategory, lang)
+                                    : ROOM_CATEGORY_LABELS[record.roomCategory]}
                                 </Badge>
                               ) : (
                                 <Badge tone="neutral" size="sm">
-                                  Standard / day-care
+                                  {L("Standard / day-care", "मानक / डे-केयर")}
                                 </Badge>
                               )}
                             </div>
                             <dl className="grid gap-x-6 gap-y-1 text-xs text-muted-foreground sm:grid-cols-2">
                               <div className="flex gap-1.5">
-                                <dt className="font-semibold text-ink-soft">Source:</dt>
+                                <dt className="font-semibold text-ink-soft">{L("Source:", "स्रोत:")}</dt>
                                 <dd>
                                   {record.source.name}
-                                  {record.source.isDemo ? " (demo source)" : ""}
+                                  {record.source.isDemo ? L(" (demo source)", " (डेमो स्रोत)") : ""}
                                 </dd>
                               </div>
                               <div className="flex gap-1.5">
-                                <dt className="font-semibold text-ink-soft">Effective:</dt>
+                                <dt className="font-semibold text-ink-soft">{L("Effective:", "लागू अवधि:")}</dt>
                                 <dd>
                                   {formatDate(record.effectiveFrom)} –{" "}
-                                  {record.effectiveTo ? formatDate(record.effectiveTo) : "open-ended"}
+                                  {record.effectiveTo ? formatDate(record.effectiveTo) : L("open-ended", "चालू")}
                                 </dd>
                               </div>
                               <div className="flex gap-1.5">
-                                <dt className="font-semibold text-ink-soft">Last updated:</dt>
+                                <dt className="font-semibold text-ink-soft">{L("Last updated:", "अंतिम अपडेट:")}</dt>
                                 <dd>
-                                  {formatDate(record.lastUpdatedAt)} ({freshnessLabel(record.lastUpdatedAt)})
+                                  {formatDate(record.lastUpdatedAt)} ({localizeFreshness(freshnessLabel(record.lastUpdatedAt), lang)})
                                 </dd>
                               </div>
                               <div className="flex gap-1.5">
                                 <dt className="font-semibold text-ink-soft">
-                                  {record.source.isDemo ? "Demo source date:" : "Source verified:"}
+                                  {record.source.isDemo
+                                    ? L("Demo source date:", "डेमो स्रोत तिथि:")
+                                    : L("Source verified:", "स्रोत सत्यापन:")}
                                 </dt>
                                 <dd>{formatDate(record.source.lastVerifiedAt)}</dd>
                               </div>
                             </dl>
                             {record.notes ? (
                               <p className="rounded-lg bg-muted px-3 py-2 text-xs leading-relaxed text-ink-soft">
-                                <span className="font-semibold">Note:</span> {record.notes}
+                                <span className="font-semibold">{L("Note:", "नोट:")}</span> {record.notes}
                               </p>
                             ) : null}
                           </div>
                           <Badge tone="outline" size="sm" className="justify-self-start sm:justify-self-end">
-                            {record.isDemo ? "Synthetic record" : "Record"}
+                            {record.isDemo ? L("Synthetic record", "सिंथेटिक रिकॉर्ड") : L("Record", "रिकॉर्ड")}
                           </Badge>
                         </li>
                       ))}
@@ -492,10 +543,13 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
           <section className="surface-card overflow-hidden" aria-labelledby="location-heading">
             <div className="space-y-1 p-5 pb-3">
               <h2 id="location-heading" className="font-sans text-base font-semibold">
-                Location
+                {L("Location", "स्थान")}
               </h2>
               <p className="text-sm text-ink-soft">
-                {provider.addressLine}, {provider.city}, {provider.state} — {provider.pincode}
+                {[provider.addressLine, localizeCity(provider.city, lang), localizeState(provider.state, lang)]
+                  .filter(Boolean)
+                  .join(", ")}{" "}
+                {provider.pincode ? `— ${provider.pincode}` : ""}
               </p>
             </div>
             <div className="px-5">
@@ -505,7 +559,7 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
                     id: provider.id,
                     slug: provider.slug,
                     name: provider.name,
-                    subtitle: provider.city,
+                    subtitle: localizeCity(provider.city, lang),
                     address: provider.addressLine || undefined,
                     latitude: provider.latitude,
                     longitude: provider.longitude,
@@ -515,16 +569,33 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
                 singleZoom={15}
               />
               <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-                Interactive map via OpenStreetMap (no API key required). Data &copy;{" "}
-                <a
-                  href="https://www.openstreetmap.org/copyright"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="underline underline-offset-2"
-                >
-                  OpenStreetMap contributors
-                </a>
-                . The pin is illustrative — confirm the exact address with the provider.
+                {hi ? (
+                  <>
+                    OpenStreetMap द्वारा इंटरैक्टिव मानचित्र (किसी API कुंजी की आवश्यकता नहीं)। डेटा &copy;{" "}
+                    <a
+                      href="https://www.openstreetmap.org/copyright"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline underline-offset-2"
+                    >
+                      OpenStreetMap योगदानकर्ता
+                    </a>
+                    । पिन केवल सांकेतिक है — सटीक पते की अस्पताल से पुष्टि करें।
+                  </>
+                ) : (
+                  <>
+                    Interactive map via OpenStreetMap (no API key required). Data &copy;{" "}
+                    <a
+                      href="https://www.openstreetmap.org/copyright"
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline underline-offset-2"
+                    >
+                      OpenStreetMap contributors
+                    </a>
+                    . The pin is illustrative — confirm the exact address with the provider.
+                  </>
+                )}
               </p>
             </div>
             <div className="p-5 pt-3">
@@ -535,7 +606,7 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
                 className="inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-border bg-card px-4 text-sm font-medium text-foreground transition-colors hover:bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
               >
                 <Navigation className="size-4 text-primary" aria-hidden="true" />
-                Open directions
+                {L("Open directions", "रास्ता देखें")}
                 <ExternalLink className="size-3.5 text-muted-foreground" aria-hidden="true" />
               </a>
             </div>
@@ -543,15 +614,23 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
 
           <section className="surface-card space-y-3 p-5" aria-labelledby="questions-heading">
             <h2 id="questions-heading" className="font-sans text-base font-semibold">
-              Questions worth asking
+              {L("Questions worth asking", "पूछने लायक ज़रूरी सवाल")}
             </h2>
             <ul className="space-y-2.5 text-sm leading-relaxed text-ink-soft">
-              {[
-                "Is the quoted package inclusive of consultation, diagnostics, medicines and follow-up?",
-                "What is explicitly not included, and what could add to the bill?",
-                "How many days should we plan for, including admission and recovery?",
-                "Who will be the treating doctor, and what are their qualifications?",
-              ].map((question) => (
+              {(hi
+                ? [
+                    "क्या बताए गए पैकेज में परामर्श, जांच, दवाइयां और फ़ॉलो-अप शामिल हैं?",
+                    "कौन-सी चीज़ें स्पष्ट रूप से शामिल नहीं हैं, जिनसे बिल बढ़ सकता है?",
+                    "भर्ती और आराम सहित कुल कितने दिन की योजना बनानी चाहिए?",
+                    "इलाज करने वाले डॉक्टर कौन होंगे और उनकी योग्यता क्या है?",
+                  ]
+                : [
+                    "Is the quoted package inclusive of consultation, diagnostics, medicines and follow-up?",
+                    "What is explicitly not included, and what could add to the bill?",
+                    "How many days should we plan for, including admission and recovery?",
+                    "Who will be the treating doctor, and what are their qualifications?",
+                  ]
+              ).map((question) => (
                 <li key={question} className="flex gap-2">
                   <span aria-hidden="true" className="mt-2 size-1.5 shrink-0 rounded-full bg-primary" />
                   {question}
@@ -562,7 +641,7 @@ export function ProviderDetailClient({ slug }: { slug: string }) {
               href="/assistant"
               className="inline-flex rounded-sm text-sm font-semibold text-primary underline-offset-4 hover:underline"
             >
-              More help preparing for a visit →
+              {L("More help preparing for a visit →", "विज़िट की तैयारी में और मदद →")}
             </Link>
           </section>
         </aside>

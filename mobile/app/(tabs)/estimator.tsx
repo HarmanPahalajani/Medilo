@@ -22,7 +22,7 @@ import {
 
 const ROOM_OPTIONS: Array<{ value: RoomCategory | ""; label: string }> = [
   { value: "", label: "Any" },
-  { value: "general_ward", label: ROOM_LABELS.general_ward },
+  { value: "general", label: ROOM_LABELS.general },
   { value: "semi_private", label: ROOM_LABELS.semi_private },
   { value: "private", label: ROOM_LABELS.private },
 ];

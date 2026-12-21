@@ -1,6 +1,8 @@
 import { useEffect, useState } from "react";
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import { mobileApi } from "../src/lib/api";
+import { FadeInCard } from "@/components/FadeInCard";
+import { mobileApi } from "@/lib/api";
+import { colors } from "@/lib/theme";
 
 interface Helpline {
   label: string;
@@ -44,24 +46,30 @@ export default function EmergencyScreen() {
         Call 112 or 108 immediately for chest pain, severe breathlessness, or trauma.
       </Text>
 
-      {helplines.map((h) => (
-        <Pressable
-          key={h.number}
-          onPress={() => Linking.openURL(`tel:${h.number}`)}
-          style={styles.helplineCard}
-        >
-          <View>
-            <Text style={styles.helplineNum}>{h.number} — {h.label}</Text>
+      <View style={styles.grid}>
+        {helplines.map((h) => (
+          <FadeInCard key={h.number} style={styles.helplineCard}>
+            <Text style={styles.helplineNum}>
+              {h.number} — {h.label}
+            </Text>
             <Text style={styles.helplineDesc}>{h.description}</Text>
-          </View>
-        </Pressable>
-      ))}
+            <Pressable
+              onPress={() => Linking.openURL(`tel:${h.number}`)}
+              style={styles.callBtn}
+            >
+              <Text style={styles.callBtnText}>Call {h.number}</Text>
+            </Pressable>
+          </FadeInCard>
+        ))}
+      </View>
 
       <Text style={styles.sectionTitle}>Nearby Hospitals</Text>
       {facilities.map((f) => (
-        <View key={f.id} style={styles.facilityCard}>
+        <FadeInCard key={f.id} style={styles.facilityCard}>
           <Text style={styles.facilityName}>{f.name}</Text>
-          <Text style={styles.facilityCity}>{f.city} · {f.phone}</Text>
+          <Text style={styles.facilityCity}>
+            {f.city} · {f.phone}
+          </Text>
           <View style={styles.row}>
             <Pressable
               onPress={() => Linking.openURL(`tel:${f.phone}`)}
@@ -71,50 +79,63 @@ export default function EmergencyScreen() {
             </Pressable>
             <Pressable
               onPress={() =>
-                Linking.openURL(`https://www.openstreetmap.org/directions?to=${f.latitude}%2C${f.longitude}`)
+                Linking.openURL(
+                  `https://www.openstreetmap.org/directions?to=${f.latitude}%2C${f.longitude}`,
+                )
               }
               style={styles.actionBtn}
             >
               <Text style={styles.actionText}>OSM Directions</Text>
             </Pressable>
           </View>
-        </View>
+        </FadeInCard>
       ))}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#f7faf8" },
+  container: { flex: 1, backgroundColor: colors.background },
   content: { padding: 16, gap: 12 },
-  title: { fontSize: 22, fontWeight: "700", color: "#991b1b" },
-  subtitle: { fontSize: 13, color: "#475569", marginBottom: 4 },
+  title: { fontSize: 22, fontWeight: "700", color: colors.dangerText },
+  subtitle: { fontSize: 15, color: colors.inkSoft, marginBottom: 4 },
+  grid: { gap: 10 },
   helplineCard: {
-    backgroundColor: "#fef2f2",
-    borderColor: "#fca5a5",
+    backgroundColor: colors.dangerSoft,
+    borderColor: colors.dangerBorder,
     borderWidth: 1,
-    borderRadius: 12,
-    padding: 14,
+    borderRadius: 16,
+    padding: 16,
+    gap: 8,
   },
-  helplineNum: { fontSize: 16, fontWeight: "700", color: "#b91c1c" },
-  helplineDesc: { fontSize: 12, color: "#7f1d1d", marginTop: 2 },
-  sectionTitle: { fontSize: 16, fontWeight: "700", color: "#0f172a", marginTop: 8 },
-  facilityCard: {
-    backgroundColor: "#ffffff",
-    borderColor: "#e2e8f0",
-    borderWidth: 1,
+  helplineNum: { fontSize: 17, fontWeight: "700", color: colors.dangerText },
+  helplineDesc: { fontSize: 13, color: colors.dangerText },
+  callBtn: {
+    minHeight: 56,
     borderRadius: 12,
-    padding: 14,
+    backgroundColor: colors.danger,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  callBtnText: { color: colors.white, fontSize: 16, fontWeight: "700" },
+  sectionTitle: { fontSize: 18, fontWeight: "700", color: colors.foreground, marginTop: 8 },
+  facilityCard: {
+    backgroundColor: colors.card,
+    borderColor: colors.border,
+    borderWidth: 1,
+    borderRadius: 16,
+    padding: 16,
     gap: 6,
   },
-  facilityName: { fontSize: 15, fontWeight: "600", color: "#0f172a" },
-  facilityCity: { fontSize: 12, color: "#475569" },
-  row: { flexDirection: "row", gap: 10, marginTop: 4 },
+  facilityName: { fontSize: 16, fontWeight: "600", color: colors.foreground },
+  facilityCity: { fontSize: 14, color: colors.mutedForeground },
+  row: { flexDirection: "row", gap: 10, marginTop: 6 },
   actionBtn: {
-    backgroundColor: "#0f766e",
-    paddingHorizontal: 12,
-    paddingVertical: 8,
-    borderRadius: 8,
+    minHeight: 44,
+    justifyContent: "center",
+    backgroundColor: colors.primary,
+    paddingHorizontal: 14,
+    borderRadius: 12,
   },
-  actionText: { color: "#ffffff", fontSize: 12, fontWeight: "600" },
+  actionText: { color: colors.white, fontSize: 14, fontWeight: "600" },
 });

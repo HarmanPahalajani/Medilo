@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { HomeHeroCopy } from "@/components/home-hero";
+import { Medilo3DMoment } from "@/components/medilo-3d-moment";
 import { ButtonLink } from "@/components/ui/button";
 import { Callout, EmergencyCallout } from "@/components/ui/callout";
 import { SectionHeading } from "@/components/ui/primitives";
@@ -81,7 +82,8 @@ export default function LandingPage() {
         <HomeHeroCopy />
 
         {/* Right: calm care journey (zero blur blobs) */}
-        <div className="surface-card p-6 sm:p-7">
+        <div className="surface-card space-y-5 p-6 sm:p-7">
+          <Medilo3DMoment variant="hero" />
           <div className="space-y-1">
             <p className="text-sm font-semibold text-primary">A calmer way through care</p>
             <h2 className="text-2xl font-semibold">From worry to a next step</h2>

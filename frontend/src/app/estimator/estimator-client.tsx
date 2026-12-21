@@ -31,6 +31,7 @@ import {
   SOURCE_TYPE_LABELS,
   SYNTHETIC_SAMPLE_QUOTE_LABEL,
 } from "@medilo/shared";
+import { Medilo3DMoment } from "@/components/medilo-3d-moment";
 import { Badge } from "@/components/ui/badge";
 import { Button, ButtonLink } from "@/components/ui/button";
 import { Callout, MedicalDisclaimer } from "@/components/ui/callout";
@@ -247,6 +248,7 @@ export function EstimatorClient({
         eyebrow="Cost estimator"
         title="Understand the cost before you commit"
         description="Every treatment and city shows its verified official public reference tariff (AB PM-JAY HBP 2022 / CGHS Oct 2025) for that city's official tier, separated clearly from assumed private multipliers and synthetic sample quotes."
+        actions={<Medilo3DMoment variant="estimator" />}
       />
 
       <Callout tone="info" title="Source transparency: official schedules vs synthetic data" role="note">

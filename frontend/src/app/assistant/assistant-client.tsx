@@ -109,7 +109,11 @@ function ChatPanel({ onOpenGuide }: { onOpenGuide: () => void }) {
     api
       .get<AssistantStatus>("/assistant/status")
       .then((result) => {
-        if (active) setStatus(result.data);
+        if (!active) return;
+        setStatus(result.data);
+        if (result.data.mode === "unavailable") {
+          onOpenGuide();
+        }
       })
       .catch((cause) => {
         if (active) setStatusError(errorMessage(cause));

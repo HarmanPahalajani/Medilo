@@ -1,7 +1,7 @@
 "use client";
 
 import { DEMO_PATIENT_ACCOUNT } from "@medilo/shared";
-import { LogIn, Sparkles } from "lucide-react";
+import { LogIn } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -87,16 +87,15 @@ export function LoginClient({ next }: { next: string | null }) {
       <div className="mx-auto grid max-w-5xl gap-6 lg:grid-cols-[minmax(0,1fr)_22rem] lg:items-start">
         <div className="surface-card mx-auto w-full max-w-md p-6 sm:p-8 lg:mx-0 lg:max-w-none">
           <div className="flex items-center gap-2.5">
-            <span className="flex size-10 items-center justify-center rounded-xl border border-border/80 bg-white p-1 shadow-xs">
-              <img src="/logo-mark.png" alt="Medilo" width={32} height={32} className="size-8 object-contain" />
-            </span>
+            <img src="/medilo-mark.svg" alt="Medilo" width={36} height={36} className="size-9 rounded-xl" />
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Private area</p>
-              <h1 className="text-2xl font-semibold sm:text-3xl">{t("auth.signIn")}</h1>
+              <p className="text-sm font-semibold text-primary">Private care space</p>
+              <h1 className="text-2xl font-bold sm:text-3xl">{t("auth.signIn")}</h1>
             </div>
           </div>
-          <p className="mt-3 text-pretty text-sm leading-relaxed text-ink-soft">
-            Sign in to open your care plan, saved providers, appointments, planned expenses and reminders.
+          <p className="mt-3 text-pretty text-base leading-relaxed text-ink-soft">
+            Sign in to save hospitals, keep your care plan, and check bills later. Your session uses
+            a secure HttpOnly cookie on web (and encrypted SecureStore on Android).
           </p>
 
           {loading ? (
@@ -149,7 +148,7 @@ export function LoginClient({ next }: { next: string | null }) {
                   className="w-full border border-dashed border-primary/30 text-primary hover:bg-sage/60"
                   onClick={handleFillDemoPatient}
                 >
-                  <Sparkles className="size-4" aria-hidden="true" />
+                  <LogIn className="size-4" aria-hidden="true" />
                   {t("auth.demoPatientButton")}
                 </Button>
               </div>

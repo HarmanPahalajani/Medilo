@@ -1,7 +1,6 @@
 "use client";
 
-import { Calculator, CheckCircle2, Search, Sparkles } from "lucide-react";
-import ShinyText from "@/components/react-bits/ShinyText";
+import { Calculator, CheckCircle2, Search } from "lucide-react";
 import { ButtonLink } from "@/components/ui/button";
 import { useLanguage } from "@/lib/language-context";
 
@@ -9,20 +8,12 @@ export function HomeHeroCopy() {
   const { lang, t } = useLanguage();
 
   return (
-    <div className="animate-rise space-y-6">
-      <div className="inline-flex items-center gap-2 rounded-full border border-primary/15 bg-sage px-3.5 py-1.5">
-        <Sparkles className="size-3.5 text-primary" aria-hidden="true" />
-        <ShinyText
-          text={t("brand.subtitle")}
-          color="#0b574f"
-          shineColor="#5fb8ab"
-          speed={3.6}
-          className="text-xs font-semibold uppercase tracking-[0.16em]"
-          disabled={false}
-        />
-      </div>
+    <div className="space-y-6">
+      <p className="inline-flex min-h-9 items-center rounded-full border border-primary/15 bg-secondary px-3.5 text-sm font-semibold text-primary">
+        {t("brand.subtitle")}
+      </p>
 
-      <h1 className="text-4xl font-semibold leading-[1.08] sm:text-5xl lg:text-[3.4rem]">
+      <h1 className="text-[2.25rem] font-bold leading-[1.12] tracking-[-0.02em] text-foreground md:text-[2.625rem] md:leading-[1.18]">
         {lang === "hi" ? (
           <>
             सही इलाज खोजें।
@@ -40,7 +31,7 @@ export function HomeHeroCopy() {
         )}
       </h1>
 
-      <p className="max-w-xl text-pretty text-lg leading-relaxed text-ink-soft">
+      <p className="max-w-[68ch] text-pretty text-base leading-relaxed text-ink-soft sm:text-[1.0625rem]">
         {t("hero.subtitle")}
       </p>
 

@@ -14,8 +14,6 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { HomeHeroCopy } from "@/components/home-hero";
-import SpotlightCard from "@/components/react-bits/SpotlightCard";
-import { Badge } from "@/components/ui/badge";
 import { ButtonLink } from "@/components/ui/button";
 import { Callout, EmergencyCallout } from "@/components/ui/callout";
 import { SectionHeading } from "@/components/ui/primitives";
@@ -82,78 +80,59 @@ export default function LandingPage() {
       <section className="grid items-center gap-10 lg:grid-cols-[1.08fr_0.92fr] lg:gap-14">
         <HomeHeroCopy />
 
-        {/* Right: illustrative care journey */}
-        <div className="animate-rise animate-rise-2 relative">
-          {/* Soft glow, clipped to a slightly larger frame so it never widens the page on small screens. */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -inset-3 overflow-hidden rounded-[2rem]"
-          >
-            <div className="absolute -top-2 right-0 size-44 rounded-full bg-[#d8ece5] blur-3xl" />
-            <div className="absolute -bottom-4 left-0 size-48 rounded-full bg-[#f7e7c8] blur-3xl" />
+        {/* Right: calm care journey (zero blur blobs) */}
+        <div className="surface-card p-6 sm:p-7">
+          <div className="space-y-1">
+            <p className="text-sm font-semibold text-primary">A calmer way through care</p>
+            <h2 className="text-2xl font-semibold">From worry to a next step</h2>
           </div>
-          <div className="surface-card relative overflow-hidden p-6 sm:p-7">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-                  A calmer way through care
-                </p>
-                <h2 className="mt-1.5 text-2xl font-semibold">From worry to a next step</h2>
-              </div>
-              <Badge tone="teal" className="mt-1 shrink-0">
-                OpenStreetMap
-              </Badge>
-            </div>
 
-            <ol className="mt-6 space-y-5">
-              {JOURNEY.map((item, index) => (
-                <li key={item.title} className="flex gap-4">
-                  <div className="flex flex-col items-center">
-                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sage text-primary">
-                      <item.icon className="size-5" aria-hidden="true" />
-                    </span>
-                    {index < JOURNEY.length - 1 ? (
-                      <span className="mt-1.5 h-full w-px flex-1 bg-border" aria-hidden="true" />
-                    ) : null}
-                  </div>
-                  <div className="pb-1">
-                    <p className="text-xs font-semibold text-muted-foreground">Step {index + 1}</p>
-                    <h3 className="font-sans text-base font-semibold text-foreground">{item.title}</h3>
-                    <p className="mt-0.5 text-sm leading-relaxed text-ink-soft">{item.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ol>
+          <ol className="mt-6 space-y-5">
+            {JOURNEY.map((item, index) => (
+              <li key={item.title} className="flex gap-4">
+                <div className="flex flex-col items-center">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
+                    <item.icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
+                  </span>
+                  {index < JOURNEY.length - 1 ? (
+                    <span className="mt-1.5 h-full w-px flex-1 bg-border" aria-hidden="true" />
+                  ) : null}
+                </div>
+                <div className="pb-1">
+                  <p className="text-xs font-semibold text-muted-foreground">Step {index + 1}</p>
+                  <h3 className="text-base font-semibold text-foreground">{item.title}</h3>
+                  <p className="mt-0.5 text-sm leading-relaxed text-ink-soft">{item.body}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
 
-            <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-muted px-4 py-3 text-sm text-ink-soft">
-              <span className="inline-flex items-center gap-1.5">
-                <Stethoscope className="size-4 text-primary" aria-hidden="true" />
-                <strong className="font-semibold text-foreground">Live</strong> location search
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <FileCheck2 className="size-4 text-primary" aria-hidden="true" />
-                <strong className="font-semibold text-foreground">Source</strong> links shown
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Languages className="size-4 text-primary" aria-hidden="true" />
-                <strong className="font-semibold text-foreground">No</strong> fabricated listings
-              </span>
-            </div>
+          <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 rounded-xl bg-muted px-4 py-3 text-sm text-ink-soft">
+            <span className="inline-flex items-center gap-1.5">
+              <Stethoscope className="size-4 text-primary" aria-hidden="true" />
+              <strong className="font-semibold text-foreground">Live</strong> location search
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <FileCheck2 className="size-4 text-primary" aria-hidden="true" />
+              <strong className="font-semibold text-foreground">Source</strong> links shown
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <Languages className="size-4 text-primary" aria-hidden="true" />
+              <strong className="font-semibold text-foreground">No</strong> fabricated listings
+            </span>
           </div>
         </div>
       </section>
 
       <section aria-labelledby="live-location-demos" className="space-y-5">
         <div className="max-w-2xl space-y-2">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">
-            Explore the live demo
-          </p>
+          <p className="text-sm font-semibold text-primary">Explore the live directory</p>
           <h2 id="live-location-demos" className="text-2xl font-semibold sm:text-3xl">
             Try a real location search
           </h2>
           <p className="text-pretty text-base text-ink-soft">
-            Choose a city to fetch mapped healthcare listings from OpenStreetMap. Results show their
-            source and when the data was last checked.
+            Choose a city to fetch mapped healthcare listings from OpenStreetMap. Locations come from
+            OpenStreetMap — confirm exact address and fees by phone before travelling.
           </p>
         </div>
         <div className="grid gap-4 sm:grid-cols-3">
@@ -161,14 +140,14 @@ export default function LandingPage() {
             <Link
               key={city}
               href={`/providers?city=${encodeURIComponent(`${city}, ${state}`)}`}
-              className="surface-card group flex items-center justify-between gap-3 p-5 transition-shadow hover:shadow-[var(--shadow-lift)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+              className="surface-card group flex min-h-16 items-center justify-between gap-3 p-5 hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <span className="flex items-center gap-3">
-                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-sage text-primary">
-                  <MapPin className="size-5" aria-hidden="true" />
+                <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
+                  <MapPin className="size-5" strokeWidth={1.75} aria-hidden="true" />
                 </span>
                 <span>
-                  <span className="block font-sans font-semibold text-foreground">
+                  <span className="block font-semibold text-foreground">
                     {city}, {state}
                   </span>
                   <span className="mt-0.5 block text-sm text-ink-soft">Search live map listings</span>
@@ -181,16 +160,11 @@ export default function LandingPage() {
             </Link>
           ))}
         </div>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          Map listings may be incomplete or cached; they do not confirm a facility&apos;s current hours,
-          services, or appointment availability. To search near you, choose <strong>Use my location</strong>
-          on the provider search page and allow browser location access.
-        </p>
       </section>
 
       <EmergencyCallout />
 
-      {/* Feature cards (React Bits SpotlightCard, light theme) */}
+      {/* Feature cards (calm hairline surfaces) */}
       <section aria-labelledby="how-it-helps" className="space-y-8">
         <SectionHeading
           eyebrow="What you can do"
@@ -199,27 +173,22 @@ export default function LandingPage() {
         />
         <div className="grid gap-5 sm:grid-cols-2">
           {STEPS.map((step) => (
-            <SpotlightCard
-              key={step.title}
-              theme="light"
-              className="flex h-full flex-col"
-              spotlightColor="rgba(14, 107, 97, 0.16)"
-            >
-              <div className="flex h-full flex-col">
-                <span className="flex size-11 items-center justify-center rounded-xl bg-sage text-primary">
-                  <step.icon className="size-5" aria-hidden="true" />
+            <div key={step.title} className="surface-card flex h-full flex-col p-6">
+              <div className="flex items-center gap-3">
+                <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-secondary text-primary">
+                  <step.icon className="size-5" strokeWidth={1.75} aria-hidden="true" />
                 </span>
-                <h3 className="mt-4 font-sans text-lg font-semibold text-foreground">{step.title}</h3>
-                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-ink-soft">{step.body}</p>
-                <Link
-                  href={step.href}
-                  className="mt-4 inline-flex items-center gap-1.5 self-start rounded-sm text-sm font-semibold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-                >
-                  {step.link}
-                  <ArrowRight className="size-4" aria-hidden="true" />
-                </Link>
+                <h3 className="text-lg font-semibold text-foreground">{step.title}</h3>
               </div>
-            </SpotlightCard>
+              <p className="mt-3 flex-1 text-base leading-relaxed text-ink-soft">{step.body}</p>
+              <Link
+                href={step.href}
+                className="mt-4 inline-flex min-h-11 items-center gap-1.5 self-start text-sm font-semibold text-primary underline-offset-4 hover:underline"
+              >
+                {step.link}
+                <ArrowRight className="size-4" aria-hidden="true" />
+              </Link>
+            </div>
           ))}
         </div>
       </section>
@@ -227,7 +196,7 @@ export default function LandingPage() {
       {/* Honesty section */}
       <section aria-labelledby="honest-by-design" className="grid gap-6 lg:grid-cols-[0.9fr_1.1fr] lg:gap-10">
         <div className="space-y-4">
-          <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary">Honest by design</p>
+          <p className="text-sm font-semibold text-primary">Honest by design</p>
           <h2 id="honest-by-design" className="text-2xl font-semibold sm:text-3xl">
             Built for the moment before you trust a health app.
           </h2>

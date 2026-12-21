@@ -1,6 +1,7 @@
 import { Calculator } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { Medilo3DMoment } from "@/components/medilo-3d-moment";
 import { ButtonLink } from "@/components/ui/button";
 import { LoadingState, PageHeader } from "@/components/ui/primitives";
 import { firstParam } from "@/lib/format";
@@ -34,10 +35,13 @@ export default async function ProvidersPage({
         title="Find care that fits your needs"
         description="Search hospitals, clinics, diagnostic centres and doctors from live OpenStreetMap data. Listings show source and freshness; confirm services, hours and details directly with each facility."
         actions={
-          <ButtonLink href="/estimator" variant="outline">
-            <Calculator aria-hidden="true" />
-            Compare treatment costs
-          </ButtonLink>
+          <div className="flex items-center gap-3">
+            <Medilo3DMoment variant="providers" />
+            <ButtonLink href="/estimator" variant="outline">
+              <Calculator aria-hidden="true" />
+              Compare treatment costs
+            </ButtonLink>
+          </div>
         }
       />
 

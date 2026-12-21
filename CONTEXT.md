@@ -1,12 +1,12 @@
-# CONTEXT (last updated: 2026-12-21T21:29:00+05:30 — UI Redesign Phase 4 complete)
+# CONTEXT (last updated: 2026-12-21T21:31:00+05:30 — UI Redesign Phase 5 complete)
 
 ## 1. Project in one paragraph
 Medilo (formerly Swasthya Setu) is a healthcare navigation, indicative cost estimation, and private care-planning platform (Web + PWA + Android preview APK) for Tier 2 and Tier 3 India (`"Know the real cost of care."`). Strict rules: no diagnosis/prescribing/dosing, all cost estimates labelled indicative with sources/dates/confidence, missing data flagged never invented, synthetic/authorized public data only, explicit privacy/consent/deletion controls, and graceful degradation without AI keys or network.
 
 ## 2. Current stage / phase
-- Stage/Phase: **Complete UI Redesign — Phase 4 (Schemes, SOS grid, Care Guide, Sign-in) complete**
-- Approval status: Autonomous execution active — advancing immediately to Phase 5
-- Next gate: Phase 5 (3-slot Three.js 3D moments with SVG fallbacks, 0px overflow a11y pass, performance pass)
+- Stage/Phase: **Complete UI Redesign — Phase 5 (3-Slot Three.js, A11y & Perf Pass) complete**
+- Approval status: Autonomous execution active — advancing immediately to Phase 6
+- Next gate: Phase 6 (Expo app redesign to design tokens, subtle RN animations, EAS preview APK steps)
 
 ## 3. Environment facts (VERIFIED only)
 - Live Published URL: **`https://medilo-678728763778.asia-southeast1.run.app`** (16/16 smoke checks passed, Cloud SQL UUIDs verified identical, Bearer JWT verified live)

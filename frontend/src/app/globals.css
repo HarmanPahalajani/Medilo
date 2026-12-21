@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, "Noto Sans", "Noto Sans Devanagari",
+    "Nirmala UI", sans-serif;
+  --font-display: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia,
+    "Noto Serif Devanagari", serif;
+
+  /* Calm clinical palette: deep teal on warm paper, saffron used sparingly. */
+  --color-background: #f5f7f2;
+  --color-foreground: #122a27;
+  --color-card: #ffffff;
+  --color-card-foreground: #122a27;
+  --color-popover: #ffffff;
+  --color-popover-foreground: #122a27;
+  --color-primary: #0e6b61;
+  --color-primary-foreground: #ffffff;
+  --color-primary-hover: #0b574f;
+  --color-secondary: #e6efea;
+  --color-secondary-foreground: #122a27;
+  --color-muted: #edf2ee;
+  --color-muted-foreground: #536863;
+  --color-accent: #fdf3e0;
+  --color-accent-foreground: #854b06;
+  --color-destructive: #b42318;
+  --color-destructive-foreground: #ffffff;
+  --color-info: #1c5d99;
+  --color-success: #1a7a52;
+  --color-warning: #9a5807;
+  --color-border: #d8e2dc;
+  --color-input: #c7d6d0;
+  --color-ring: #0e6b61;
+  --color-sage: #e9f1ec;
+  --color-cream: #fbf6ec;
+  --color-ink-soft: #2c4541;
+
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-2xl: 1.25rem;
+
+  --shadow-card: 0 1px 2px rgba(18, 42, 39, 0.04), 0 10px 28px -18px rgba(18, 42, 39, 0.18);
+  --shadow-lift: 0 2px 4px rgba(18, 42, 39, 0.05), 0 22px 44px -24px rgba(18, 42, 39, 0.28);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background-color: var(--color-background);
+    color: var(--color-foreground);
+    font-family: var(--font-sans);
+    line-height: 1.6;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    letter-spacing: -0.015em;
+    line-height: 1.15;
+    text-wrap: balance;
+  }
+
+  ::selection {
+    background: #cde7e1;
+    color: #0b2a26;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+  }
+
+  button,
+  [role="button"],
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  input[type="number"]::-webkit-inner-spin-button,
+  input[type="number"]::-webkit-outer-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+}
+
+@layer components {
+  .page-shell {
+    width: 100%;
+    max-width: 72rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  @media (min-width: 640px) {
+    .page-shell {
+      padding-inline: 1.5rem;
+    }
+  }
+
+  @media (min-width: 1024px) {
+    .page-shell {
+      padding-inline: 2rem;
+    }
+  }
+
+  .surface-card {
+    background-color: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-2xl);
+    box-shadow: var(--shadow-card);
+  }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .medilo-map-pin {
+    background: transparent;
+    border: none;
+  }
+
+  .leaflet-container {
+    font-family: var(--font-sans);
+    z-index: 0;
+  }
+}
+
+/* Subtle entrance motion; disabled entirely when the user prefers reduced motion. */
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes soft-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .animate-rise {
+    animation: rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-rise-1 {
+    animation-delay: 0.07s;
+  }
+
+  .animate-rise-2 {
+    animation-delay: 0.14s;
+  }
+
+  .animate-rise-3 {
+    animation-delay: 0.21s;
+  }
+
+  .animate-pulse-soft {
+    animation: soft-pulse 2.6s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

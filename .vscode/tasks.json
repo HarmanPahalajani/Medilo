@@ -1,0 +1,71 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "DB: setup (migrate + seed)",
+      "type": "shell",
+      "command": "npm run db:setup",
+      "options": { "cwd": "${workspaceFolder:medilo}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" }
+    },
+    {
+      "label": "DB: reset to pristine seed",
+      "type": "shell",
+      "command": "Remove-Item -Recurse -Force backend/.data/pgdata -ErrorAction SilentlyContinue; npm run db:setup",
+      "options": { "cwd": "${workspaceFolder:medilo}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "shared" },
+      "detail": "Stop the API first (PGlite is single-process), then delete the data dir and re-run migrations + seed."
+    },
+    {
+      "label": "Dev: API (:4000)",
+      "type": "shell",
+      "command": "npm run dev -w @medilo/api",
+      "options": { "cwd": "${workspaceFolder:medilo}" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Dev: Web (:3000)",
+      "type": "shell",
+      "command": "npm run dev -w @medilo/web",
+      "options": { "cwd": "${workspaceFolder:medilo}" },
+      "isBackground": true,
+      "problemMatcher": []
+    },
+    {
+      "label": "Dev: API + Web",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": { "cwd": "${workspaceFolder:medilo}" },
+      "isBackground": true,
+      "problemMatcher": [],
+      "dependsOn": ["DB: setup (migrate + seed)"]
+    },
+    {
+      "label": "Test: Vitest suite",
+      "type": "shell",
+      "command": "npm test",
+      "options": { "cwd": "${workspaceFolder:medilo}" },
+      "group": { "kind": "test", "isDefault": true },
+      "problemMatcher": []
+    },
+    {
+      "label": "Typecheck: API + Web",
+      "type": "shell",
+      "command": "npm run typecheck",
+      "options": { "cwd": "${workspaceFolder:medilo}" },
+      "group": { "kind": "build", "isDefault": true },
+      "problemMatcher": "$tsc"
+    },
+    {
+      "label": "Build: API typecheck + Next.js production build",
+      "type": "shell",
+      "command": "npm run build",
+      "options": { "cwd": "${workspaceFolder:medilo}" },
+      "group": "build",
+      "problemMatcher": []
+    }
+  ]
+}

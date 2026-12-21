@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 168 48" fill="none" aria-label="Medilo">
+  <rect width="48" height="48" rx="12" fill="#E6F0EF"/>
+  <path d="M24 11.5C21.8 9.2 17.8 9.4 15.9 12.1C14.1 14.6 14.6 18.1 17 20.4L24 27L31 20.4C33.4 18.1 33.9 14.6 32.1 12.1C30.2 9.4 26.2 9.2 24 11.5Z" fill="#FF7858"/>
+  <path d="M10.5 28.5C10.5 26.8 11.9 25.5 13.6 25.5H19.4C20.5 25.5 21.5 26 22.2 26.8L23.5 28.2H27.8C29.4 28.2 30.7 29.4 30.7 31C30.7 31.3 30.6 31.6 30.5 31.9L34.7 29.6C36 28.9 37.6 29.4 38.3 30.7C39 32 38.5 33.6 37.2 34.3L27.9 39.2C26.7 39.8 25.3 40 24 39.7L12.6 37.2C11.4 36.9 10.5 35.8 10.5 34.5V28.5Z" fill="#0E4D4B"/>
+  <text x="60" y="31" font-family="'Plus Jakarta Sans', system-ui, sans-serif" font-size="24" font-weight="700" fill="#0E4D4B" letter-spacing="-0.02em">Medilo</text>
+</svg>

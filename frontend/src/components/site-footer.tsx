@@ -1,58 +1,70 @@
 import { Phone } from "lucide-react";
 import Link from "next/link";
 
-const EXPLORE_LINKS = [
+const TOOL_LINKS = [
   { href: "/providers", label: "Find care" },
   { href: "/estimator", label: "Cost estimator" },
-  { href: "/assistant", label: "Assistant & care guide" },
-  { href: "/care-plan", label: "My care plan" },
-  { href: "/saved-providers", label: "Saved providers" },
+  { href: "/schemes", label: "Govt schemes" },
+  { href: "/assistant", label: "Care guide" },
+  { href: "/care-plan", label: "Care plan" },
 ];
 
-const TRUST_LINKS = [
+const PRIVACY_LINKS = [
+  { href: "/bill-review", label: "Bill audit" },
+  { href: "/profile", label: "Family profiles" },
   { href: "/privacy", label: "Privacy, consent & data" },
-  { href: "/assistant#disclaimer", label: "Medical disclaimer" },
-  { href: "/register", label: "Create a private account" },
   { href: "/login", label: "Sign in" },
 ];
 
 export function SiteFooter() {
   return (
-    <footer className="mt-20 bg-[#0f2c28] text-[#d8e6e1]">
+    <footer className="mt-16 bg-[#0a2e2d] text-[#f4f7f6]">
       <div className="page-shell grid gap-10 py-12 md:grid-cols-[1.4fr_1fr_1fr]">
         <div className="space-y-4">
-          <div className="flex items-center gap-2.5">
-            <span className="flex size-9 items-center justify-center rounded-xl bg-white p-1 shadow-xs">
-              <img src="/logo-mark.png" alt="" width={28} height={28} className="size-7 object-contain" />
-            </span>
-            <span className="font-display text-xl font-semibold text-white">Medilo</span>
+          <div className="flex items-center gap-3">
+            <img
+              src="/medilo-mark.svg"
+              alt=""
+              width={36}
+              height={36}
+              className="size-9 rounded-xl"
+            />
+            <span className="text-xl font-bold tracking-tight text-white">Medilo</span>
           </div>
-          <p className="max-w-sm text-sm leading-relaxed text-[#b9cfc8]">
-            A calm healthcare navigator for Tier 2 and Tier 3 India: find care, understand indicative
-            costs, and organise your next steps — without pretending to be a doctor.
+          <p className="max-w-sm text-base leading-relaxed text-[#c6d5d2]">
+            Calm healthcare navigation for Tier 2 and Tier 3 India: find care, check typical
+            treatment costs, and plan next steps without medical guesswork.
           </p>
-          <p className="inline-flex items-start gap-2 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-sm text-[#e7f0ed]">
-            <Phone className="mt-0.5 size-4 shrink-0 text-[#ffb4a8]" aria-hidden="true" />
+          <p className="inline-flex items-center gap-2 rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-sm text-[#f4f7f6]">
+            <Phone className="size-4 shrink-0 text-[#ff7858]" aria-hidden="true" />
             <span>
               Medical emergency? Call{" "}
-              <a href="tel:108" className="font-semibold text-white underline underline-offset-2">
+              <a
+                href="tel:108"
+                className="inline-flex min-h-11 items-center font-bold text-white underline underline-offset-4"
+              >
                 108
               </a>{" "}
-              or go to the nearest emergency department.
+              or{" "}
+              <a
+                href="tel:112"
+                className="inline-flex min-h-11 items-center font-bold text-white underline underline-offset-4"
+              >
+                112
+              </a>
+              .
             </span>
           </p>
         </div>
 
-        <nav aria-label="Explore">
-          <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.16em] text-[#8fb3a8]">
-            Explore
-          </h2>
-          <ul className="mt-3 space-y-2 text-sm">
-            {EXPLORE_LINKS.map((link) => (
+        <nav aria-label="Tools">
+          <h2 className="text-sm font-semibold text-[#c6d5d2]">Tools</h2>
+          <ul className="mt-2 space-y-1 text-base">
+            {TOOL_LINKS.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="rounded-sm text-[#d8e6e1] transition-colors hover:text-white hover:underline hover:underline-offset-4"
+                  className="inline-flex min-h-11 items-center rounded-lg px-1 text-[#f4f7f6] transition-colors hover:text-white hover:underline hover:underline-offset-4"
                 >
                   {link.label}
                 </Link>
@@ -61,16 +73,14 @@ export function SiteFooter() {
           </ul>
         </nav>
 
-        <nav aria-label="Trust and safety">
-          <h2 className="font-sans text-xs font-semibold uppercase tracking-[0.16em] text-[#8fb3a8]">
-            Trust &amp; safety
-          </h2>
-          <ul className="mt-3 space-y-2 text-sm">
-            {TRUST_LINKS.map((link) => (
+        <nav aria-label="Privacy and sources">
+          <h2 className="text-sm font-semibold text-[#c6d5d2]">Privacy &amp; sources</h2>
+          <ul className="mt-2 space-y-1 text-base">
+            {PRIVACY_LINKS.map((link) => (
               <li key={link.href}>
                 <Link
                   href={link.href}
-                  className="rounded-sm text-[#d8e6e1] transition-colors hover:text-white hover:underline hover:underline-offset-4"
+                  className="inline-flex min-h-11 items-center rounded-lg px-1 text-[#f4f7f6] transition-colors hover:text-white hover:underline hover:underline-offset-4"
                 >
                   {link.label}
                 </Link>
@@ -81,15 +91,15 @@ export function SiteFooter() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="page-shell flex flex-col gap-2 py-5 text-xs leading-relaxed text-[#9db9b0] sm:flex-row sm:items-center sm:justify-between">
+        <div className="page-shell flex flex-col gap-2 py-4 text-sm leading-relaxed text-[#c6d5d2] sm:flex-row sm:items-center sm:justify-between">
           <p>
-            Provider locations are community-mapped and may be incomplete. Medilo does not
-            verify clinical qualifications, diagnose, prescribe, or guarantee prices or outcomes.{" "}
+            Locations come from OpenStreetMap — confirm exact address and fees by phone before
+            travelling. Medilo does not diagnose, prescribe, or guarantee prices.{" "}
             <a
               href="https://www.openstreetmap.org/copyright"
               target="_blank"
               rel="noreferrer"
-              className="underline underline-offset-2"
+              className="inline-flex min-h-11 items-center underline underline-offset-4"
             >
               © OpenStreetMap contributors
             </a>

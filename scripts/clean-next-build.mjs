@@ -54,7 +54,26 @@ if (process.platform === "linux") {
     "@next/safe-image-optimization-linux-x64-musl",
     "sharp",
     "@img",
+    "@dimforge",
   ]) {
     removeIfExists(join(rootNodeModules, pkg));
   }
+}
+
+// Remove non-runtime docs, raw source, unused WebGPU/examples, and large .d.ts declarations after build.
+const nonRuntimePaths = [
+  "three/examples",
+  "three/src",
+  "three/build/three.webgpu.js",
+  "three/build/three.nodes.js",
+  "three/build/three.tsl.js",
+  "next/dist/docs",
+  "next/dist/bundle-analyzer",
+  "lucide-react/dynamicIconImports.d.ts",
+  "lucide-react/dynamicIconImports.d.mts",
+  "lucide-react/dynamic.d.ts",
+  "lucide-react/dynamic.d.mts",
+];
+for (const rel of nonRuntimePaths) {
+  removeIfExists(join(rootNodeModules, rel));
 }

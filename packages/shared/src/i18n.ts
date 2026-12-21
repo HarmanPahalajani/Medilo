@@ -12,8 +12,10 @@ export const DICTIONARY = {
     "nav.saved": "Saved",
     "nav.admin": "Admin",
     "nav.account": "Account",
+    "nav.more": "More",
     "emergency.title": "Medical emergency?",
     "emergency.banner": "Call 108 or 112 now, or go to the nearest emergency department. Don't wait for an app.",
+    "emergency.call108": "Call 108",
     "hero.subtitle":
       "Medilo helps families in smaller Indian cities find relevant providers, understand indicative treatment costs before they commit, and organise the next steps — calmly and privately.",
     "hero.ctaPrimary": "Find care near you",
@@ -59,8 +61,10 @@ export const DICTIONARY = {
     "nav.saved": "सहेजे गए",
     "nav.admin": "एडमिन",
     "nav.account": "खाता",
+    "nav.more": "अन्य",
     "emergency.title": "मेडिकल इमरजेंसी?",
     "emergency.banner": "तुरंत 108 या 112 पर कॉल करें या नजदीकी आपातकालीन विभाग जाएं। ऐप का इंतजार न करें।",
+    "emergency.call108": "108 पर कॉल करें",
     "hero.subtitle":
       "Medilo छोटे भारतीय शहरों के परिवारों को उपयुक्त अस्पताल और डॉक्टर खोजने, इलाज के अनुमानित खर्च समझने और अगले कदम निजी रूप से व्यवस्थित करने में मदद करता है।",
     "hero.ctaPrimary": "पास के अस्पताल खोजें",

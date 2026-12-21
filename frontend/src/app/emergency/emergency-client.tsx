@@ -66,24 +66,24 @@ export function EmergencyClient() {
         }
       />
 
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         {(data?.helplines ?? [
           { label: "National Emergency", labelHi: "राष्ट्रीय आपातकाल", number: "112", description: "All-in-one emergency" },
           { label: "Ambulance", labelHi: "एम्बुलेंस", number: "108", description: "Free emergency ambulance" },
           { label: "Maternal & Child", labelHi: "मातृ एवं शिशु", number: "102", description: "Pregnancy & newborn" },
           { label: "Health Helpline", labelHi: "स्वास्थ्य हेल्पलाइन", number: "104", description: "State medical advice" },
         ]).map((h) => (
-          <section key={h.number} className="flex flex-col justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 p-5 shadow-sm">
+          <section key={h.number} className="flex flex-col justify-between gap-3 rounded-2xl border border-[#b3261e]/25 bg-[#fdf0ee] p-4 sm:p-5">
             <div>
               <Badge tone="red">{h.number}</Badge>
-              <h2 className="mt-2 font-display text-lg font-semibold">
+              <h2 className="mt-2 text-base font-semibold text-[#102a28] sm:text-lg">
                 {lang === "hi" ? h.labelHi : h.label}
               </h2>
-              <p className="mt-1 text-xs text-muted-foreground">{h.description}</p>
+              <p className="mt-1 text-xs text-[#6e160f]">{h.description}</p>
             </div>
             <a
               href={`tel:${h.number}`}
-              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-destructive px-4 text-sm font-medium text-destructive-foreground hover:bg-destructive/90"
+              className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl bg-[#b3261e] px-3 text-sm font-semibold text-white transition-colors hover:bg-[#8e1c16]"
             >
               <PhoneCall className="size-4" aria-hidden="true" />
               Call {h.number}

@@ -2,7 +2,7 @@
 
 import type { SchemeMatchResponse } from "@medilo/shared";
 import { ExternalLink, ShieldCheck } from "lucide-react";
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { PageHeader } from "@/components/ui/primitives";
@@ -22,8 +22,7 @@ export function SchemesClient() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleMatch = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const runMatch = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -41,21 +40,35 @@ export function SchemesClient() {
     } finally {
       setLoading(false);
     }
+  }, [ageYears, annualIncome, isBpl, isCentralGovt, isEsi, state]);
+
+  useEffect(() => {
+    void runMatch();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleMatch = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await runMatch();
   };
+
+  const formattedIncome = annualIncome && Number.isFinite(Number(annualIncome))
+    ? formatInr(Number(annualIncome))
+    : "—";
 
   return (
     <div className="page-shell space-y-8 py-8">
       <PageHeader
-        eyebrow={lang === "hi" ? "सरकारी स्वास्थ्य योजनाएं" : "Govt Scheme Matcher"}
+        eyebrow={lang === "hi" ? "सरकारी स्वास्थ्य योजनाएं" : "Govt schemes"}
         title={
           lang === "hi"
-            ? "PM-JAY, CGHS और ESIC पात्रता जांच"
-            : "Check PM-JAY, Vaya Vandana, CGHS & ESIC"
+            ? "जानें कि आपका परिवार मुफ्त या कम खर्च इलाज के योग्य है या नहीं"
+            : "Check which government health schemes your family can use"
         }
         description={
           lang === "hi"
-            ? "नियम-आधारित जांच से देखें कौन-सी सरकारी स्वास्थ्य योजना आपकी मदद कर सकती है।"
-            : "Rules-based screening for Indian public health assurance schemes with official portal links."
+            ? "PM-JAY, आयुष्मान वय वंदना (70+), CGHS और ESIC की पात्रता और जरूरी दस्तावेज देखें।"
+            : "Check Ayushman Bharat PM-JAY, 70+ Vaya Vandana, CGHS, and ESIC eligibility with official portal links."
         }
       />
 
@@ -88,7 +101,7 @@ export function SchemesClient() {
           </div>
           <div>
             <label htmlFor="sch-income" className="mb-1 block text-sm font-medium">
-              Annual Household Income (₹)
+              Annual household income ({formattedIncome})
             </label>
             <input
               id="sch-income"
@@ -96,7 +109,7 @@ export function SchemesClient() {
               min={0}
               value={annualIncome}
               onChange={(e) => setAnnualIncome(e.target.value)}
-              className="min-h-11 w-full rounded-xl border border-border bg-background px-3 text-sm"
+              className="tabular min-h-11 w-full rounded-xl border border-input bg-background px-3 text-base"
             />
           </div>
 

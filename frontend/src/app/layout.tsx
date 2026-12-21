@@ -1,6 +1,13 @@
+import "@fontsource/plus-jakarta-sans/400.css";
+import "@fontsource/plus-jakarta-sans/600.css";
+import "@fontsource/plus-jakarta-sans/700.css";
+import "@fontsource/noto-sans-devanagari/400.css";
+import "@fontsource/noto-sans-devanagari/600.css";
+import "@fontsource/noto-sans-devanagari/700.css";
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { EmergencyBanner } from "@/components/emergency-banner";
+import { MobileBottomNav } from "@/components/mobile-bottom-nav";
 import { OfflineIndicator, PWASetup } from "@/components/pwa-controls";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
@@ -41,7 +48,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#0e6b61",
+  themeColor: "#0E4D4B",
   width: "device-width",
   initialScale: 1,
 };
@@ -49,7 +56,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html lang="en">
-      <body className="min-h-screen antialiased">
+      <body className="min-h-screen antialiased pb-20 lg:pb-0">
         <a
           href="#main-content"
           className="sr-only z-50 rounded-xl bg-primary px-4 py-3 text-sm font-medium text-primary-foreground focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -60,15 +67,16 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <LanguageProvider>
           <AuthProvider>
             <PWASetup />
+            <SiteHeader />
             <EmergencyBanner />
             <OfflineIndicator />
-            <SiteHeader />
 
-            <main id="main-content" tabIndex={-1} className="min-h-[60vh] pb-8 pt-8 focus:outline-none sm:pt-10">
+            <main id="main-content" tabIndex={-1} className="min-h-[60vh] pb-8 pt-6 focus:outline-none sm:pt-8">
               {children}
             </main>
 
             <SiteFooter />
+            <MobileBottomNav />
           </AuthProvider>
         </LanguageProvider>
       </body>

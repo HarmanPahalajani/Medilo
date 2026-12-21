@@ -1,15 +1,44 @@
-import { Tabs } from "expo-router";
+import { Link, Tabs } from "expo-router";
 import {
   Calculator,
   CalendarCheck,
   Hospital,
-  MessageCircleHeart,
-  UserCircle2,
+  Menu,
+  Phone,
 } from "lucide-react-native";
 import React from "react";
-import { Image, Text, View } from "react-native";
+import { Image, Pressable, Text, View } from "react-native";
 import { useLanguage } from "@/lib/i18n";
 import { colors } from "@/lib/theme";
+
+function SosHeaderButton() {
+  return (
+    <Link href="/emergency" asChild>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel="Emergency SOS 108 and 112"
+        style={{
+          marginRight: 12,
+          minHeight: 44,
+          minWidth: 44,
+          flexDirection: "row",
+          alignItems: "center",
+          gap: 6,
+          backgroundColor: colors.dangerSoft,
+          borderColor: colors.danger,
+          borderWidth: 1,
+          borderRadius: 9999,
+          paddingHorizontal: 12,
+        }}
+      >
+        <Phone color={colors.danger} size={16} />
+        <Text style={{ color: colors.dangerText, fontSize: 13, fontWeight: "700" }}>
+          SOS
+        </Text>
+      </Pressable>
+    </Link>
+  );
+}
 
 export default function TabsLayout() {
   const { t } = useLanguage();
@@ -22,7 +51,7 @@ export default function TabsLayout() {
         tabBarStyle: {
           backgroundColor: colors.card,
           borderTopColor: colors.border,
-          minHeight: 60,
+          minHeight: 62,
           paddingBottom: 6,
           paddingTop: 4,
         },
@@ -30,6 +59,7 @@ export default function TabsLayout() {
         headerTintColor: colors.foreground,
         headerTitleStyle: { fontWeight: "700" },
         headerShadowVisible: false,
+        headerRight: () => <SosHeaderButton />,
       }}
     >
       <Tabs.Screen
@@ -42,7 +72,7 @@ export default function TabsLayout() {
                 source={require("../../assets/logo-mark.png")}
                 style={{ width: 28, height: 28, resizeMode: "contain" }}
               />
-              <Text style={{ fontSize: 18, fontWeight: "700", color: colors.foreground }}>
+              <Text style={{ fontSize: 18, fontWeight: "700", color: colors.primary }}>
                 Medilo
               </Text>
             </View>
@@ -58,13 +88,6 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="assistant"
-        options={{
-          title: t("tabGuide"),
-          tabBarIcon: ({ color, size }) => <MessageCircleHeart color={color} size={size} />,
-        }}
-      />
-      <Tabs.Screen
         name="care-plan"
         options={{
           title: t("tabCarePlan"),
@@ -72,12 +95,14 @@ export default function TabsLayout() {
         }}
       />
       <Tabs.Screen
-        name="account"
+        name="more"
         options={{
-          title: t("tabAccount"),
-          tabBarIcon: ({ color, size }) => <UserCircle2 color={color} size={size} />,
+          title: "More",
+          tabBarIcon: ({ color, size }) => <Menu color={color} size={size} />,
         }}
       />
+      <Tabs.Screen name="assistant" options={{ href: null }} />
+      <Tabs.Screen name="account" options={{ href: null }} />
     </Tabs>
   );
 }
